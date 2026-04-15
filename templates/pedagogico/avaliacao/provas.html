@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block titulo %}Calendário de Provas e Eventos{% endblock %}
+
+{% block styles %}
+<style>
+    .calendar-day {
+        transition: all 0.2s;
+        cursor: pointer;
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+    .calendar-day:hover {
+        transform: scale(1.02);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .event-feriado { background-color: #fee2e2; color: #991b1b; }
+    .event-prova { background-color: #d1fae5; color: #065f46; }
+    .event-evento { background-color: #dbeafe; color: #1e40af; }
+    .event-recesso { background-color: #ffedd5; color: #92400e; }
+    .info-card {
+        background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+        border-left: 4px solid #3b82f6;
+    }
+    /* Calendário menor */
+    .calendar-container {
+        max-width: 100%;
+        font-size: 0.85rem;
+    }
+    .calendar-weekdays {
+        font-size: 0.7rem;
+    }
+    .calendar-day {
+        font-size: 0.8rem;
+        padding: 6px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-12">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Calendário de Provas</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElshadaiSys</span>
+            <span class="mx-2">/</span>
+            <span>Pedagógico</span>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">Provas e Eventos</span>
+        </nav>
+    </div>
+    <div class="flex gap-3">
+        <a href="{{ url_for('calendario_escolar') }}" class="bg-primary text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-primary-dark transition-all">
+            <span class="material-symbols-outlined">calendar_month</span>
+            Gerenciar Calendário
+        </a>
+        <a href="{{ url_for('pedagogico_dashboard') }}" class="bg-surface-container-high text-on-surface-variant px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined">arrow_back</span>
+            Voltar
+        </a>
+    </div>
+</header>
+
+<!-- Card Informativo -->
+<div class="info-card rounded-xl p-6 mb-8">
+    <div class="flex items-start gap-4">
+        <span class="material-symbols-outlined text-4xl text-blue-600">info</span>
+        <div>
+            <h2 class="font-headline text-xl font-bold text-blue-800 mb-2">📌 Agendamento de Provas</h2>
+            <p class="text-blue-700">
+                O agendamento de provas deve ser realizado pela <strong>Diretoria</strong> através do 
+                <strong>Calendário Escolar</strong>. Acesse o menu <strong>"Calendário"</strong> para adicionar eventos 
+                do tipo <strong>"Prova"</strong> ou <strong>"Avaliação"</strong>.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Grid Principal: Calendário + Eventos -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Coluna Esquerda - Calendário (menor) -->
+    <div class="lg:col-span-1">
+        <div class="bg-white rounded-xl editorial-shadow overflow-hidden calendar-container">
+            <div class="bg-primary p-3 text-white">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-headline font-bold text-base">Calendário</h3>
+                    <div class="flex gap-2">
+                        <button id="mesAnterior" class="p-1 hover:bg-white/20 rounded-full transition-all">
+                            <span class="material-symbols-outlined text-sm">chevron_left</span>
+                        </button>
+                        <span id="mesAtual" class="font-medium text-sm">{{ nome_mes }} {{ ano_atual }}</span>
+                        <button id="mesProximo" class="p-1 hover:bg-white/20 rounded-full transition-all">
+                            <span class="material-symbols-outlined text-sm">chevron_right</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dias da Semana -->
+            <div class="grid grid-cols-7 gap-0.5 p-2 bg-gray-50 border-b calendar-weekdays">
+                <div class="text-center text-xs font-bold text-gray-500 py-1">D</div>
+                <div class="text-center text-xs font-bold text-gray-500 py-1">S</div>
+                <div class="text-center text-xs font-bold text-gray-500 py-1">T</div>
+                <div class="text-center text-xs font-bold text-gray-500 py-1">Q</div>
+                <div class="text-center text-xs font-bold text-gray-500 py-1">Q</div>
+                <div class="text-center text-xs font-bold text-gray-500 py-1">S</div>
+                <div class="text-center text-xs font-bold text-gray-500 py-1">S</div>
+            </div>
+
+            <!-- Dias do Mês -->
+            <div id="calendarioGrid" class="grid grid-cols-7 gap-0.5 p-2 bg-white">
+                <!-- Preenchido via JavaScript -->
+            </div>
+
+            <!-- Legenda -->
+            <div class="p-2 bg-gray-50 border-t flex flex-wrap gap-2 text-[10px] justify-center">
+                <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-red-500"></div><span>Feriado</span></div>
+                <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-green-500"></div><span>Prova</span></div>
+                <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-blue-500"></div><span>Evento</span></div>
+                <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-orange-500"></div><span>Recesso</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Coluna Direita - Próximos Eventos -->
+    <div class="lg:col-span-2 space-y-6">
+        <!-- Próximas Provas e Eventos -->
+        <div class="bg-white rounded-xl editorial-shadow overflow-hidden">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-100">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">event_upcoming</span>
+                    <h3 class="font-headline font-bold text-on-surface">Próximos Eventos</h3>
+                </div>
+            </div>
+            <div class="p-4 max-h-96 overflow-y-auto">
+                {% if proximos_eventos %}
+                    <div class="space-y-3">
+                        {% for evento in proximos_eventos %}
+                        <div class="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg transition-all cursor-pointer" onclick="window.location.href='/calendario/mes?mes={{ evento.data.split('-')[1]|int }}&ano={{ evento.data.split('-')[0] }}&dia={{ evento.data.split('-')[2]|int }}'">
+                            <div class="w-12 text-center">
+                                <div class="text-xs text-gray-400">{{ evento.data|datetimeformat('%b') }}</div>
+                                <div class="text-xl font-bold text-gray-700">{{ evento.data|datetimeformat('%d') }}</div>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-sm
+                                        {% if 'prova' in evento.nome|lower %}text-green-600
+                                        {% elif evento.tipo == 'feriado' %}text-red-600
+                                        {% else %}text-blue-600{% endif %}">
+                                        {% if 'prova' in evento.nome|lower %}assignment
+                                        {% elif evento.tipo == 'feriado' %}celebration
+                                        {% else %}event{% endif %}
+                                    </span>
+                                    <p class="text-sm font-medium text-gray-800">{{ evento.nome }}</p>
+                                </div>
+                                <p class="text-xs text-gray-400">{{ evento.tipo|capitalize }}</p>
+                            </div>
+                            <span class="material-symbols-outlined text-gray-300 text-sm">chevron_right</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <span class="material-symbols-outlined text-4xl text-gray-300 mb-2">event_available</span>
+                        <p class="text-gray-400">Nenhum evento agendado</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Ação Rápida -->
+        <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-5">
+            <div class="flex items-center gap-3 mb-3">
+                <span class="material-symbols-outlined text-primary">add_circle</span>
+                <h3 class="font-headline font-bold text-on-surface">Agendar Novo Evento</h3>
+            </div>
+            <p class="text-sm text-gray-600 mb-4">
+                Clique em qualquer data no calendário para adicionar um evento.
+            </p>
+            <a href="{{ url_for('adicionar_feriado') }}" class="inline-flex items-center gap-2 text-primary font-medium hover:underline">
+                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                Ir para o Calendário
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentDate = new Date();
+    let currentYear = currentDate.getFullYear();
+    let currentMonth = currentDate.getMonth();
+    const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+                   'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+    async function carregarEventos() {
+        const response = await fetch(`/api/eventos/mes?ano=${currentYear}&mes=${currentMonth + 1}`);
+        const data = await response.json();
+        return data.eventos;
+    }
+
+    function getEventClass(eventos) {
+        if (!eventos || eventos.length === 0) return '';
+        const temProva = eventos.some(e => e.nome.toLowerCase().includes('prova') || e.nome.toLowerCase().includes('avaliação'));
+        const temFeriado = eventos.some(e => e.tipo === 'feriado');
+        const temEvento = eventos.some(e => e.tipo === 'evento');
+        const temRecesso = eventos.some(e => e.tipo === 'recesso');
+        if (temProva) return 'event-prova';
+        if (temFeriado) return 'event-feriado';
+        if (temEvento) return 'event-evento';
+        if (temRecesso) return 'event-recesso';
+        return '';
+    }
+
+    function getEventIcon(eventos) {
+        if (!eventos || eventos.length === 0) return '';
+        if (eventos.some(e => e.nome.toLowerCase().includes('prova'))) return '📝';
+        if (eventos.some(e => e.tipo === 'feriado')) return '🎉';
+        if (eventos.some(e => e.tipo === 'evento')) return '📅';
+        if (eventos.some(e => e.tipo === 'recesso')) return '⛱️';
+        return '📌';
+    }
+
+    async function renderCalendar() {
+        const firstDay = new Date(currentYear, currentMonth, 1);
+        const startDay = firstDay.getDay();
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        
+        document.getElementById('mesAtual').textContent = `${meses[currentMonth]} ${currentYear}`;
+        
+        const eventos = await carregarEventos();
+        const eventosPorDia = {};
+        eventos.forEach(e => {
+            const dia = parseInt(e.data.split('-')[2]);
+            if (!eventosPorDia[dia]) eventosPorDia[dia] = [];
+            eventosPorDia[dia].push(e);
+        });
+        
+        let calendarHTML = '';
+        for (let i = 0; i < startDay; i++) {
+            calendarHTML += `<div class="calendar-day p-1 text-center text-xs text-gray-300"></div>`;
+        }
+        
+        const hoje = new Date();
+        for (let d = 1; d <= daysInMonth; d++) {
+            const isToday = (currentYear === hoje.getFullYear() && currentMonth === hoje.getMonth() && d === hoje.getDate());
+            const diaEventos = eventosPorDia[d] || [];
+            const eventClass = getEventClass(diaEventos);
+            const eventIcon = getEventIcon(diaEventos);
+            
+            calendarHTML += `
+                <div class="calendar-day p-1 text-center text-xs rounded ${eventClass} ${isToday ? 'ring-1 ring-primary' : ''}">
+                    <span class="font-medium">${d}</span>
+                    ${eventIcon ? `<span class="text-[10px] ml-0.5">${eventIcon}</span>` : ''}
+                </div>
+            `;
+        }
+        
+        document.getElementById('calendarioGrid').innerHTML = calendarHTML;
+    }
+
+
+    document.getElementById('mesAnterior').addEventListener('click', () => {
+        currentMonth--;
+        if (currentMonth < 0) {
+            currentMonth = 11;
+            currentYear--;
+        }
+        renderCalendar();
+    });
+    
+    document.getElementById('mesProximo').addEventListener('click', () => {
+        currentMonth++;
+        if (currentMonth > 11) {
+            currentMonth = 0;
+            currentYear++;
+        }
+        renderCalendar();
+    });
+    
+    renderCalendar();
+</script>
+{% endblock %}

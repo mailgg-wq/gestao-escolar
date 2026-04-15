@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block titulo %}Lançar Mensalidade{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-12">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Lançar Mensalidade</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElshadaiSys</span>
+            <span class="mx-2">/</span>
+            <span>Mensalidades</span>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">Lançamento Individual</span>
+        </nav>
+    </div>
+    <a href="{{ url_for('listar_mensalidades') }}" class="bg-surface-container-high text-on-surface-variant px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Voltar
+    </a>
+</header>
+
+<div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+    <div class="p-8 max-w-2xl mx-auto">
+        <form method="POST">
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Aluno *</label>
+                    <select name="aluno_id" required class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                        <option value="">Selecione um aluno</option>
+                        {% for aluno in alunos %}
+                        <option value="{{ aluno.id }}">{{ aluno.nome }} - {{ aluno.cpf }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Mês *</label>
+                        <select name="mes" required class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none">
+                            <option value="1">Janeiro</option>
+                            <option value="2">Fevereiro</option>
+                            <option value="3">Março</option>
+                            <option value="4">Abril</option>
+                            <option value="5">Maio</option>
+                            <option value="6">Junho</option>
+                            <option value="7">Julho</option>
+                            <option value="8">Agosto</option>
+                            <option value="9">Setembro</option>
+                            <option value="10">Outubro</option>
+                            <option value="11">Novembro</option>
+                            <option value="12">Dezembro</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Ano *</label>
+                        <select name="ano" required class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none">
+                            <option value="2025">2025</option>
+                            <option value="2026">2026</option>
+                            <option value="2027">2027</option>
+                            <option value="2028">2028</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Valor *</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-outline">R$</span>
+                        <input type="number" name="valor" required step="0.01" class="w-full pl-10 pr-4 py-3 rounded-lg bg-surface-container-low border-none">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Data de Vencimento *</label>
+                    <input type="text" name="data_vencimento" required placeholder="DD/MM/AAAA" class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none">
+                </div>
+            </div>
+            
+            <div class="flex justify-end gap-4 mt-8">
+                <a href="{{ url_for('listar_mensalidades') }}" class="px-6 py-3 rounded-xl border border-outline-variant font-bold">Cancelar</a>
+                <button type="submit" class="px-6 py-3 rounded-xl bg-primary text-white font-bold flex items-center gap-2">
+                    <span class="material-symbols-outlined">save</span>
+                    Lançar Mensalidade
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block titulo %}Relatórios - ElshadaiSys{% endblock %}
+
+{% block content %}
+<header class="mb-12">
+    <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Central de Relatórios</h1>
+    <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+        <span>ElshadaiSys</span>
+        <span class="mx-2">/</span>
+        <span class="text-primary font-bold">Relatórios</span>
+    </nav>
+</header>
+
+<!-- Cards de Tipos de Relatórios -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+
+    <a href="{{ url_for('relatorio_alunos') }}" class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden hover:shadow-xl transition-all cursor-pointer no-underline">
+        <div class="p-6 bg-gradient-to-r from-blue-500/10 to-cyan-500/10">
+            <span class="material-symbols-outlined text-4xl text-blue-600">group</span>
+        </div>
+        <div class="p-6">
+            <h3 class="font-headline text-xl font-bold text-on-surface">Relatório de Alunos</h3>
+            <p class="text-sm text-outline mt-2">Lista completa de alunos com filtros por turma, ano e status</p>
+            <div class="mt-4 text-primary text-sm font-medium flex items-center gap-1">
+                Gerar relatório <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </div>
+        </div>
+    </a>
+
+    <a href="{{ url_for('relatorio_turmas') }}" class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden hover:shadow-xl transition-all cursor-pointer no-underline">
+        <div class="p-6 bg-gradient-to-r from-green-500/10 to-emerald-500/10">
+            <span class="material-symbols-outlined text-4xl text-green-600">class</span>
+        </div>
+        <div class="p-6">
+            <h3 class="font-headline text-xl font-bold text-on-surface">Relatório de Turmas</h3>
+            <p class="text-sm text-outline mt-2">Turmas com lista de alunos, professor responsável e ocupação</p>
+            <div class="mt-4 text-primary text-sm font-medium flex items-center gap-1">
+                Gerar relatório <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </div>
+        </div>
+    </a>
+
+    <a href="{{ url_for('relatorio_financeiro') }}" class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden hover:shadow-xl transition-all cursor-pointer no-underline">
+        <div class="p-6 bg-gradient-to-r from-purple-500/10 to-pink-500/10">
+            <span class="material-symbols-outlined text-4xl text-purple-600">payments</span>
+        </div>
+        <div class="p-6">
+            <h3 class="font-headline text-xl font-bold text-on-surface">Relatório Financeiro</h3>
+            <p class="text-sm text-outline mt-2">Receitas, despesas, fluxo de caixa e balanço financeiro</p>
+            <div class="mt-4 text-primary text-sm font-medium flex items-center gap-1">
+                Gerar relatório <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </div>
+        </div>
+    </a>
+
+    <a href="{{ url_for('relatorio_mensalidades') }}" class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden hover:shadow-xl transition-all cursor-pointer no-underline">
+        <div class="p-6 bg-gradient-to-r from-yellow-500/10 to-orange-500/10">
+            <span class="material-symbols-outlined text-4xl text-yellow-600">receipt</span>
+        </div>
+        <div class="p-6">
+            <h3 class="font-headline text-xl font-bold text-on-surface">Relatório de Mensalidades</h3>
+            <p class="text-sm text-outline mt-2">Controle de mensalidades, pagamentos e inadimplência</p>
+            <div class="mt-4 text-primary text-sm font-medium flex items-center gap-1">
+                Gerar relatório <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </div>
+        </div>
+    </a>
+
+    <a href="{{ url_for('relatorio_inadimplencia') }}" class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden hover:shadow-xl transition-all cursor-pointer no-underline">
+        <div class="p-6 bg-gradient-to-r from-red-500/10 to-rose-500/10">
+            <span class="material-symbols-outlined text-4xl text-red-600">warning</span>
+        </div>
+        <div class="p-6">
+            <h3 class="font-headline text-xl font-bold text-on-surface">Relatório de Inadimplência</h3>
+            <p class="text-sm text-outline mt-2">Alunos com mensalidades atrasadas e dívidas</p>
+            <div class="mt-4 text-primary text-sm font-medium flex items-center gap-1">
+                Gerar relatório <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </div>
+        </div>
+    </a>
+
+    <a href="{{ url_for('relatorio_exportar') }}" class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden hover:shadow-xl transition-all cursor-pointer no-underline">
+        <div class="p-6 bg-gradient-to-r from-gray-500/10 to-slate-500/10">
+            <span class="material-symbols-outlined text-4xl text-gray-600">download</span>
+        </div>
+        <div class="p-6">
+            <h3 class="font-headline text-xl font-bold text-on-surface">Exportar Dados</h3>
+            <p class="text-sm text-outline mt-2">Exportar relatórios em PDF, Excel ou CSV</p>
+            <div class="mt-4 text-primary text-sm font-medium flex items-center gap-1">
+                Exportar <span class="material-symbols-outlined text-sm">download</span>
+            </div>
+        </div>
+    </a>
+
+</div>
+
+<!-- Relatórios Rápidos -->
+<div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+    <div class="px-8 py-5 bg-surface-container-low border-b border-surface-container">
+        <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary">speed</span>
+            <h3 class="font-headline text-xl font-bold text-on-surface">Relatórios Rápidos</h3>
+        </div>
+    </div>
+    <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <div class="flex items-center justify-between p-4 bg-surface-container-low rounded-lg">
+            <div>
+                <p class="font-medium">Alunos por Turma</p>
+                <p class="text-xs text-outline">Distribuição de alunos por turma</p>
+            </div>
+            <a href="{{ url_for('relatorio_alunos') }}?tipo=por_turma" class="text-primary font-medium">Visualizar</a>
+        </div>
+
+        <div class="flex items-center justify-between p-4 bg-surface-container-low rounded-lg">
+            <div>
+                <p class="font-medium">Receitas x Despesas</p>
+                <p class="text-xs text-outline">Comparativo mensal</p>
+            </div>
+            <a href="{{ url_for('relatorio_financeiro') }}?tipo=comparativo" class="text-primary font-medium">Visualizar</a>
+        </div>
+
+        <div class="flex items-center justify-between p-4 bg-surface-container-low rounded-lg">
+            <div>
+                <p class="font-medium">Taxa de Inadimplência</p>
+                <p class="text-xs text-outline">Percentual de inadimplência por turma</p>
+            </div>
+            <a href="{{ url_for('relatorio_inadimplencia') }}?tipo=por_turma" class="text-primary font-medium">Visualizar</a>
+        </div>
+
+        <div class="flex items-center justify-between p-4 bg-surface-container-low rounded-lg">
+            <div>
+                <p class="font-medium">Mensalidades em Atraso</p>
+                <p class="text-xs text-outline">Lista de mensalidades vencidas</p>
+            </div>
+            <a href="{{ url_for('relatorio_mensalidades') }}?status=vencido" class="text-primary font-medium">Visualizar</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

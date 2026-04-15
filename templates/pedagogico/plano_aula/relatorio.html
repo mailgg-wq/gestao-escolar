@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plano de Aula Diário - {{ plano_aula.tema }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: white;
+            color: #333;
+        }
+
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+
+        .report-container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Cabeçalho do relatório */
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #1e3c72;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-area img {
+            max-height: 70px;
+            width: auto;
+        }
+
+        .header-info {
+            text-align: right;
+        }
+
+        .header-info h1 {
+            font-size: 16px;
+            color: #1e3c72;
+            margin-bottom: 5px;
+        }
+
+        .escola-nome {
+            font-size: 14px;
+            font-weight: bold;
+            color: #1e3c72;
+            margin-top: 5px;
+        }
+
+        .escola-detalhe {
+            font-size: 9px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .date {
+            font-size: 9px;
+            color: #999;
+            margin-top: 8px;
+        }
+
+        /* Título principal */
+        .title {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0 20px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #1e3c72;
+        }
+
+        /* Informações da aula */
+        .info-aula {
+            background: #f9fafb;
+            padding: 15px;
+            margin-bottom: 25px;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+        }
+
+        .info-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .info-item {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .info-label {
+            font-weight: bold;
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 12px;
+            color: #333;
+        }
+
+        /* Seções */
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            background: #f3f4f6;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid #1e3c72;
+            color: #1e3c72;
+        }
+
+        .section-content {
+            font-size: 11px;
+            line-height: 1.5;
+            padding: 0 8px;
+            text-align: justify;
+        }
+
+        /* Objetivos */
+        .objetivos-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .objetivos-list li {
+            margin-bottom: 10px;
+            font-size: 11px;
+            padding-left: 20px;
+            position: relative;
+            text-align: justify;
+        }
+
+        .objetivos-list li:before {
+            content: "•";
+            position: absolute;
+            left: 5px;
+            color: #1e3c72;
+            font-weight: bold;
+        }
+
+        .objetivo-codigo {
+            font-weight: bold;
+            color: #1e3c72;
+            font-family: monospace;
+        }
+
+        /* Rodapé */
+        .report-footer {
+            text-align: center;
+            font-size: 9px;
+            color: #999;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 10px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="report-container">
+        <!-- Cabeçalho -->
+        <div class="report-header">
+            <div class="logo-area">
+                <img src="/static/img/escola_logo.png" 
+                     alt="Logo da Escola"
+                     onerror="this.src='/static/img/elshadaisys.png'; this.onerror=function(){this.style.display='none'}">
+            </div>
+            <div class="header-info">
+                <h1>PLANO DE AULA DIÁRIO</h1>
+                <div class="escola-nome">{{ escola.nome or 'Escola ElShadai' }}</div>
+                <div class="escola-detalhe">{{ escola.endereco or '' }} - {{ escola.cidade or '' }}</div>
+                <div class="escola-detalhe">CNPJ: {{ escola.cnpj or '' }} | Telefone: {{ escola.telefone or '' }}</div>
+                <div class="date">Gerado em: {{ datetime.now().strftime("%d/%m/%Y às %H:%M") }}</div>
+            </div>
+        </div>
+
+        <!-- Identificação da Aula -->
+        <div class="info-aula">
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Data</div>
+                    <div class="info-value">{{ plano_aula.data|br_data }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Turma</div>
+                    <div class="info-value">{{ turma.nome }} - {{ turma.serie }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Turno</div>
+                    <div class="info-value">{{ turma.turno }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Professor(a)</div>
+                    <div class="info-value">{{ professor.nome if professor else '_________________________' }}</div>
+                </div>
+            </div>
+            <div class="info-grid" style="margin-top: 12px;">
+                <div class="info-item">
+                    <div class="info-label">Tema da Aula</div>
+                    <div class="info-value"><strong>{{ plano_aula.tema }}</strong></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Título -->
+        <div class="title">PLANO DE AULA DIÁRIO</div>
+
+        <!-- Campo de Experiência como Título de Seção -->
+        <div class="section">
+            <div class="section-title">CAMPO DE EXPERIÊNCIA</div>
+            <div class="section-content">
+                {{ plano_aula.campo_experiencia }}
+            </div>        
+        </div>
+
+        <!-- Objetivos de Aprendizagem -->
+        <div class="section">
+            <div class="section-title">OBJETIVOS DE APRENDIZAGEM E DESENVOLVIMENTO</div>
+            <div class="section-content">
+                <ul class="objetivos-list">
+                    {% for obj in objetivos %}
+                    <li><span class="objetivo-codigo">{{ obj.codigo }}</span> - {{ obj.descricao }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Atividades do Dia -->
+        <div class="section">
+            <div class="section-title">ATIVIDADES DO DIA</div>
+            <div class="section-content">
+                {{ plano_aula.atividades|replace('\n', '<br>')|safe }}
+            </div>
+        </div>
+
+        <!-- Recursos Didáticos -->
+        {% if plano_aula.recursos_didaticos %}
+        <div class="section">
+            <div class="section-title">RECURSOS DIDÁTICOS</div>
+            <div class="section-content">
+                {{ plano_aula.recursos_didaticos|replace('\n', '<br>')|safe }}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Avaliação -->
+        {% if plano_aula.avaliacao %}
+        <div class="section">
+            <div class="section-title">AVALIAÇÃO</div>
+            <div class="section-content">
+                {{ plano_aula.avaliacao|replace('\n', '<br>')|safe }}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Rodapé -->
+        <div class="report-footer">
+            ElshadaiSys - Sistema de Gestão Escolar | Documento gerado eletronicamente
+        </div>
+    </div>
+
+    <script>
+        // Imprimir automaticamente ao carregar
+        window.onload = function() {
+            window.print();
+        };
+    </script>
+</body>
+</html>

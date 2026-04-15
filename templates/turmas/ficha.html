@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+
+{% block titulo %}Ficha da Turma - {{ turma.nome }}{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-12">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">{{ turma.nome }}</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElshadaiSys</span>
+            <span class="mx-2">/</span>
+            <span>Turmas</span>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">{{ turma.serie }}</span>
+        </nav>
+    </div>
+    <div class="flex gap-3">
+        <a href="{{ url_for('editar_turma', id=turma.id) }}" class="bg-primary text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-primary-dark transition-all">
+            <span class="material-symbols-outlined">edit</span> Editar
+        </a>
+        {% if turma.alunos_matriculados|length == 0 %}
+        <button onclick="confirmarExclusao({{ turma.id }}, '{{ turma.nome }}')" 
+                class="bg-error text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-error-dark transition-all">
+            <span class="material-symbols-outlined">delete_forever</span> Excluir Turma
+        </button>
+        {% else %}
+        <div class="bg-gray-300 text-gray-500 px-6 py-3 rounded-xl font-bold flex items-center gap-2 cursor-not-allowed" 
+             title="Não é possível excluir turmas com alunos matriculados. Remova os alunos primeiro.">
+            <span class="material-symbols-outlined">delete_forever</span> Excluir Turma
+        </div>
+        {% endif %}
+        <a href="{{ url_for('listar_turmas') }}" class="bg-surface-container-high px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined">arrow_back</span> Voltar
+        </a>
+    </div>
+</header>
+
+<div class="space-y-8">
+    <!-- Card Principal -->
+    <div class="bg-gradient-to-r from-primary/5 to-primary-container/5 rounded-2xl editorial-shadow overflow-hidden">
+        <div class="p-8">
+            <div class="flex flex-col md:flex-row justify-between items-start gap-6">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="px-4 py-2 rounded-full text-sm font-bold {% if turma.turno == 'Manhã' %}bg-amber-100 text-amber-700{% elif turma.turno == 'Tarde' %}bg-blue-100 text-blue-700{% else %}bg-purple-100 text-purple-700{% endif %}">
+                            {{ turma.turno }}
+                        </span>
+                        <span class="px-4 py-2 rounded-full bg-surface-container-high text-on-surface-variant text-sm">
+                            Capacidade: {{ turma.alunos_matriculados|length }}/{{ turma.capacidade }}
+                        </span>
+                        <span class="px-4 py-2 rounded-full text-sm font-bold {% if turma.status == 'ativo' %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                            {% if turma.status == 'ativo' %}✅ Ativo{% else %}❌ Inativo{% endif %}
+                        </span>
+                    </div>
+                    <h2 class="font-headline text-3xl font-extrabold text-on-surface mb-2">{{ turma.nome }} - {{ turma.serie }}</h2>
+                    <div class="flex items-center gap-4 mt-4">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">school</span>
+                            <span class="text-sm">Professor: {% set professor = professores|selectattr('id', 'equalto', turma.professor_id)|first %}{{ professor.nome if professor else 'Não atribuído' }}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">calendar_today</span>
+                            <span class="text-sm">Ano Letivo: {{ turma.ano_letivo }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <div class="relative w-32 h-32">
+                        <svg class="w-32 h-32 transform -rotate-90">
+                            <circle cx="64" cy="64" r="56" stroke="currentColor" stroke-width="12" fill="none" class="text-surface-container-high"/>
+                            <circle cx="64" cy="64" r="56" stroke="currentColor" stroke-width="12" fill="none" stroke-dasharray="351.86" stroke-dashoffset="{{ 351.86 - (351.86 * turma.alunos_matriculados|length / turma.capacidade) }}" class="text-primary"/>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-2xl font-bold">{{ (turma.alunos_matriculados|length / turma.capacidade * 100)|int }}%</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-outline mt-2">Ocupação</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Lista de Alunos -->
+        <div class="lg:col-span-2 bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+            <div class="px-8 py-5 bg-surface-container-low border-b border-surface-container flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-primary">group</span>
+                    <h3 class="font-headline text-xl font-bold text-on-surface">Alunos Matriculados</h3>
+                </div>
+                <a href="{{ url_for('matricular_aluno', turma_id=turma.id) }}" class="text-primary text-sm flex items-center gap-1 hover:underline">
+                    <span class="material-symbols-outlined text-sm">person_add</span>
+                    Matricular
+                </a>
+            </div>
+            <div class="p-6">
+                {% set alunos_turma = alunos|selectattr('turma_id', 'equalto', turma.id)|list %}
+                {% if alunos_turma %}
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-surface-container-low/50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-bold uppercase text-outline">Aluno</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold uppercase text-outline">Matrícula</th>
+                                    <th class="px-4 py-3 text-left text-xs font-bold uppercase text-outline">CPF</th>
+                                    <th class="px-4 py-3 text-center text-xs font-bold uppercase text-outline">Ações</th>
+                                  </tr>
+                            </thead>
+                            <tbody class="divide-y divide-surface-container">
+                                {% for aluno in alunos_turma %}
+                                <tr class="hover:bg-surface-container-low">
+                                    <td class="px-4 py-3">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center">
+                                                <span class="material-symbols-outlined text-sm text-primary">person</span>
+                                            </div>
+                                            <span class="font-medium">{{ aluno.nome }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-3 text-sm">#{{ "%06d"|format(aluno.id) }}</td>
+                                    <td class="px-4 py-3 text-sm">{{ aluno.cpf }}</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <div class="flex justify-center gap-2">
+                                            <a href="{{ url_for('ficha_aluno', id=aluno.id) }}" 
+                                               class="p-2 rounded-lg hover:bg-primary-fixed text-primary transition-colors" 
+                                               title="Ver Ficha">
+                                                <span class="material-symbols-outlined text-sm">visibility</span>
+                                            </a>
+                                            <button onclick="confirmarRemocao({{ turma.id }}, {{ aluno.id }}, '{{ aluno.nome }}')" 
+                                                    class="p-2 rounded-lg hover:bg-error-container text-error transition-colors" 
+                                                    title="Remover da Turma">
+                                                <span class="material-symbols-outlined text-sm">person_remove</span>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-12">
+                        <span class="material-symbols-outlined text-5xl text-outline mb-3">group_off</span>
+                        <p class="text-outline">Nenhum aluno matriculado nesta turma</p>
+                        <a href="{{ url_for('matricular_aluno', turma_id=turma.id) }}" class="inline-block mt-4 text-primary hover:underline">
+                            Matricular alunos
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Informações da Turma -->
+        <div class="space-y-6">
+            <!-- Horário -->
+            <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+                <div class="px-6 py-4 bg-surface-container-low border-b border-surface-container">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-primary">schedule</span>
+                        <h3 class="font-headline font-bold text-on-surface">Horário</h3>
+                    </div>
+                </div>
+                <div class="p-6 space-y-3">
+                    <div class="flex justify-between">
+                        <span class="text-outline">Turno:</span>
+                        <span class="font-medium">{{ turma.turno }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-outline">Horário:</span>
+                        <span class="font-medium">
+                            {% if turma.turno == 'Manhã' %}07:00 - 12:00
+                            {% elif turma.turno == 'Tarde' %}13:00 - 18:00
+                            {% else %}19:00 - 22:30{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Estatísticas -->
+            <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+                <div class="px-6 py-4 bg-surface-container-low border-b border-surface-container">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-primary">analytics</span>
+                        <h3 class="font-headline font-bold text-on-surface">Estatísticas</h3>
+                    </div>
+                </div>
+                <div class="p-6 space-y-3">
+                    <div class="flex justify-between">
+                        <span class="text-outline">Total de Alunos:</span>
+                        <span class="font-bold text-primary">{{ alunos_turma|length }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-outline">Vagas Disponíveis:</span>
+                        <span class="font-bold text-success">{{ turma.capacidade - alunos_turma|length }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-outline">Taxa de Ocupação:</span>
+                        <span class="font-bold">{{ (alunos_turma|length / turma.capacidade * 100)|int }}%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Ações Rápidas -->
+            <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+                <div class="px-6 py-4 bg-surface-container-low border-b border-surface-container">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-primary">bolt</span>
+                        <h3 class="font-headline font-bold text-on-surface">Ações Rápidas</h3>
+                    </div>
+                </div>
+                <div class="p-6 space-y-3">
+                    <a href="{{ url_for('matricular_aluno', turma_id=turma.id) }}" class="flex items-center gap-3 p-3 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">person_add</span>
+                        <span>Matricular Aluno</span>
+                    </a>
+                    <a href="#" class="flex items-center gap-3 p-3 rounded-lg bg-surface-container-high text-on-surface-variant hover:bg-primary-fixed transition-all">
+                        <span class="material-symbols-outlined">download</span>
+                        <span>Exportar Lista</span>
+                    </a>
+                    <a href="#" class="flex items-center gap-3 p-3 rounded-lg bg-surface-container-high text-on-surface-variant hover:bg-primary-fixed transition-all">
+                        <span class="material-symbols-outlined">print</span>
+                        <span>Imprimir Frequência</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmação para Remover Aluno -->
+<div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="material-symbols-outlined text-error text-2xl">warning</span>
+            <h3 class="font-headline text-xl font-bold">Confirmar Remoção</h3>
+        </div>
+        <p class="text-on-surface-variant mb-6">
+            Tem certeza que deseja remover <strong id="alunoNome"></strong> desta turma?
+        </p>
+        <p class="text-sm text-outline mb-6">
+            O aluno continuará cadastrado no sistema, mas não estará mais vinculado a esta turma.
+        </p>
+        <div class="flex justify-end gap-3">
+            <button onclick="fecharModal()" class="px-4 py-2 rounded-lg border border-outline-variant hover:bg-surface-container-low">
+                Cancelar
+            </button>
+            <a id="confirmButton" href="#" class="px-4 py-2 rounded-lg bg-error text-white hover:bg-error-dark">
+                Remover Aluno
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmação para Excluir Turma (com dupla verificação) -->
+<div id="confirmExclusaoModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="material-symbols-outlined text-error text-3xl">warning</span>
+            <h3 class="font-headline text-xl font-bold text-error">⚠️ Exclusão Permanente</h3>
+        </div>
+        <p class="text-on-surface-variant mb-4">
+            Você está prestes a excluir a turma <strong id="turmaNomeExcluir" class="text-primary"></strong>.
+        </p>
+        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+            <div class="flex items-start gap-2">
+                <span class="material-symbols-outlined text-yellow-600">info</span>
+                <div class="text-sm text-yellow-800">
+                    <p class="font-medium">Esta ação não pode ser desfeita e irá:</p>
+                    <ul class="list-disc list-inside mt-1 space-y-1">
+                        <li>Remover permanentemente a turma do sistema</li>
+                        <li>Desvincular todos os alunos (eles continuam cadastrados)</li>
+                        <li>Apagar histórico de matrículas desta turma</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <p class="text-sm text-outline mb-3">
+            Para confirmar, digite <strong class="text-error font-bold">EXCLUIR</strong> no campo abaixo:
+        </p>
+        <input type="text" id="confirmacaoTexto" 
+               class="w-full px-4 py-2 rounded-lg border border-outline-variant focus:ring-2 focus:ring-error/20 mb-4 text-center font-mono"
+               placeholder="Digite EXCLUIR"
+               autocomplete="off">
+        <div class="flex justify-end gap-3">
+            <button onclick="fecharModalExclusao()" class="px-4 py-2 rounded-lg border border-outline-variant hover:bg-surface-container-low transition-all">
+                Cancelar
+            </button>
+            <button id="confirmarExclusaoBtn" 
+                    class="px-4 py-2 rounded-lg bg-gray-300 text-gray-500 cursor-not-allowed transition-all"
+                    disabled>
+                Excluir Turma
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .sidebar, .top-bar, .fixed, .btn, a[href*="editar"], button, .gap-3 a:not(:last-child) {
+        display: none !important;
+    }
+    .main-content {
+        margin-left: 0 !important;
+        padding: 0 !important;
+    }
+    body {
+        background: white;
+    }
+}
+</style>
+
+<script>
+    // ==================== REMOVER ALUNO ====================
+    let modal = document.getElementById('confirmModal');
+    let confirmButton = document.getElementById('confirmButton');
+    let alunoNomeSpan = document.getElementById('alunoNome');
+    
+    function confirmarRemocao(turmaId, alunoId, alunoNome) {
+        alunoNomeSpan.textContent = alunoNome;
+        confirmButton.href = `/turmas/remover-aluno/${turmaId}/${alunoId}`;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+    
+    function fecharModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+    
+    if (modal) {
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                fecharModal();
+            }
+        });
+    }
+    
+    // ==================== EXCLUIR TURMA ====================
+    let modalExclusao = document.getElementById('confirmExclusaoModal');
+    let confirmacaoInput = document.getElementById('confirmacaoTexto');
+    let confirmarExclusaoBtn = document.getElementById('confirmarExclusaoBtn');
+    let turmaIdParaExcluir = null;
+    
+    function confirmarExclusao(turmaId, turmaNome) {
+        turmaIdParaExcluir = turmaId;
+        document.getElementById('turmaNomeExcluir').textContent = turmaNome;
+        confirmacaoInput.value = '';
+        confirmarExclusaoBtn.disabled = true;
+        confirmarExclusaoBtn.classList.remove('bg-error', 'text-white', 'hover:bg-error-dark');
+        confirmarExclusaoBtn.classList.add('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+        modalExclusao.classList.remove('hidden');
+        modalExclusao.classList.add('flex');
+        confirmacaoInput.focus();
+    }
+    
+    function fecharModalExclusao() {
+        modalExclusao.classList.add('hidden');
+        modalExclusao.classList.remove('flex');
+        turmaIdParaExcluir = null;
+        confirmacaoInput.value = '';
+    }
+    
+    // Verificar texto de confirmação
+    if (confirmacaoInput) {
+        confirmacaoInput.addEventListener('input', function() {
+            if (this.value === 'EXCLUIR') {
+                confirmarExclusaoBtn.disabled = false;
+                confirmarExclusaoBtn.classList.remove('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+                confirmarExclusaoBtn.classList.add('bg-error', 'text-white', 'hover:bg-error-dark');
+            } else {
+                confirmarExclusaoBtn.disabled = true;
+                confirmarExclusaoBtn.classList.remove('bg-error', 'text-white', 'hover:bg-error-dark');
+                confirmarExclusaoBtn.classList.add('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+            }
+        });
+        
+        // Confirmar com Enter
+        confirmacaoInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && confirmacaoInput.value === 'EXCLUIR') {
+                if (turmaIdParaExcluir) {
+                    window.location.href = `/turmas/excluir/${turmaIdParaExcluir}`;
+                }
+            }
+        });
+    }
+    
+    // Botão de confirmar exclusão
+    if (confirmarExclusaoBtn) {
+        confirmarExclusaoBtn.addEventListener('click', function() {
+            if (confirmacaoInput.value === 'EXCLUIR' && turmaIdParaExcluir) {
+                window.location.href = `/turmas/excluir/${turmaIdParaExcluir}`;
+            }
+        });
+    }
+    
+    // Fechar modal de exclusão ao clicar fora
+    if (modalExclusao) {
+        modalExclusao.addEventListener('click', function(e) {
+            if (e.target === modalExclusao) {
+                fecharModalExclusao();
+            }
+        });
+    }
+</script>
+{% endblock %}

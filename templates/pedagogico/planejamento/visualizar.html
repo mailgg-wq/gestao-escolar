@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block titulo %}Planejamento - {{ planejamento.campo_experiencia }}{% endblock %}
+
+{% block styles %}
+<style>
+    @media print {
+        .no-print { display: none !important; }
+        .main-content { margin-left: 0 !important; padding: 0 !important; }
+        body { background: white; }
+        .editorial-shadow { box-shadow: none; border: 1px solid #ddd; }
+        .page-break { page-break-before: always; }
+    }
+    .desenvolvimento-table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+    .desenvolvimento-table th, .desenvolvimento-table td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: center;
+    }
+    .desenvolvimento-table th {
+        background: #f3f4f6;
+        font-weight: bold;
+    }
+    .badge-check {
+        display: inline-block;
+        width: 24px;
+        height: 24px;
+        line-height: 24px;
+        border-radius: 50%;
+        background: #10b981;
+        color: white;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="no-print flex justify-between items-center mb-6">
+    <a href="{{ url_for('planejamento_listar') }}" class="bg-gray-200 px-4 py-2 rounded-lg hover:bg-gray-300">← Voltar</a>
+    <div class="flex gap-3">
+        <a href="{{ url_for('planejamento_editar', id=planejamento.id) }}" class="bg-primary text-white px-6 py-2 rounded-lg">Editar</a>
+        <button onclick="window.print()" class="bg-green-600 text-white px-6 py-2 rounded-lg">🖨️ Imprimir</button>
+    </div>
+</div>
+
+<!-- PLANEJAMENTO ANUAL -->
+<div class="bg-white rounded-xl editorial-shadow overflow-hidden">
+    <div class="text-center py-8 border-b">
+        <h1 class="text-2xl font-bold">PLANEJAMENTO ANUAL DE EDUCAÇÃO INFANTIL - {{ planejamento.ano }}</h1>
+        <p class="text-lg mt-2">Faixa Etária: CRIANÇAS BEM PEQUENAS (2 anos)</p>
+        <p class="text-md">Professor(a): {{ professor.nome }} | Turma: {{ turma.nome }} | Turno: {{ turma.turno }}</p>
+    </div>
+
+    <div class="p-8">
+        <!-- Campo de Experiência -->
+        <div class="mb-8">
+            <h2 class="text-xl font-bold bg-gray-100 p-3 rounded">Campo de Experiência: {{ planejamento.campo_experiencia }}</h2>
+        </div>
+
+        <!-- Direitos de Aprendizagem -->
+        <div class="mb-8">
+            <h3 class="font-bold text-lg mb-3">Direitos de Aprendizagem</h3>
+            <ul class="list-disc list-inside space-y-1">
+                {% for direito in planejamento.direitos_aprendizagem.split(',') %}
+                <li>{{ direito.strip() }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Objetivos de Aprendizagem -->
+        <div class="mb-8">
+            <h3 class="font-bold text-lg mb-3">Objetivos de Aprendizagem e Desenvolvimento</h3>
+            <table class="w-full border-collapse">
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="border p-2 text-left">CÓDIGO</th>
+                        <th class="border p-2 text-left">OBJETIVO</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for obj in planejamento.objetivos_lista %}
+                    <tr>
+                        <td class="border p-2 font-mono text-primary">{{ obj.codigo }}</td>
+                        <td class="border p-2">{{ obj.descricao }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Orientações Didáticas -->
+        <div class="mb-8">
+            <h3 class="font-bold text-lg mb-3">Orientações Didáticas</h3>
+            <div class="p-4 bg-gray-50 rounded-lg">
+                {{ planejamento.orientacoes_didaticas|safe }}
+            </div>
+        </div>
+
+        <!-- Experiências Propostas -->
+        <div class="mb-8">
+            <h3 class="font-bold text-lg mb-3">Experiências Propostas</h3>
+            <div class="p-4 bg-gray-50 rounded-lg">
+                {{ planejamento.experiencias_propostas|safe }}
+            </div>
+        </div>
+
+        <!-- Desenvolvimento por Bimestre -->
+        <div class="mb-8">
+            <h3 class="font-bold text-lg mb-3">Desenvolvimento</h3>
+            <p class="text-sm text-gray-600 mb-2">I (introduzir) | A (aprofundar) | C (consolidar)</p>
+            <table class="desenvolvimento-table">
+                <thead>
+                    <tr>
+                        <th>1º Bimestre</th>
+                        <th>2º Bimestre</th>
+                        <th>3º Bimestre</th>
+                        <th>4º Bimestre</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            {% if planejamento.dev_1_I %}I {% endif %}
+                            {% if planejamento.dev_1_A %}A {% endif %}
+                            {% if planejamento.dev_1_C %}C {% endif %}
+                        </td>
+                        <td>
+                            {% if planejamento.dev_2_I %}I {% endif %}
+                            {% if planejamento.dev_2_A %}A {% endif %}
+                            {% if planejamento.dev_2_C %}C {% endif %}
+                        </td>
+                        <td>
+                            {% if planejamento.dev_3_I %}I {% endif %}
+                            {% if planejamento.dev_3_A %}A {% endif %}
+                            {% if planejamento.dev_3_C %}C {% endif %}
+                        </td>
+                        <td>
+                            {% if planejamento.dev_4_I %}I {% endif %}
+                            {% if planejamento.dev_4_A %}A {% endif %}
+                            {% if planejamento.dev_4_C %}C {% endif %}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Rodapé para impressão -->
+    <div class="text-center text-xs text-gray-400 border-t py-4">
+        Gerado em: {{ datetime.now().strftime("%d/%m/%Y %H:%M") }}
+    </div>
+</div>
+{% endblock %}

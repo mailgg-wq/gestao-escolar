@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boletim Escolar - {{ aluno.nome }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: white;
+            color: #333;
+        }
+
+        @page {
+            size: A5;
+            margin: 1.2cm;
+        }
+
+        .boletim-container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Cabeçalho do relatório - mesmo padrão do base_relatorio */
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #1e3c72;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-area img {
+            max-height: 70px;
+            width: auto;
+        }
+
+        .header-info {
+            text-align: right;
+        }
+
+        .header-info h1 {
+            font-size: 18px;
+            color: #1e3c72;
+            margin-bottom: 5px;
+        }
+
+        .escola-nome {
+            font-size: 14px;
+            font-weight: bold;
+            color: #1e3c72;
+            margin-top: 5px;
+        }
+
+        .escola-detalhe {
+            font-size: 9px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .date {
+            font-size: 9px;
+            color: #999;
+            margin-top: 8px;
+        }
+
+        /* Título do boletim */
+        .title {
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #1e3c72;
+        }
+
+        /* Dados do aluno */
+        .student-info {
+            background: #f5f5f5;
+            padding: 8px 12px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-size: 10px;
+        }
+
+        .student-info p {
+            margin: 3px 0;
+        }
+
+        /* Tabela de notas */
+        .notas-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 10px;
+        }
+
+        .notas-table th,
+        .notas-table td {
+            border: 1px solid #ccc;
+            padding: 6px 4px;
+            text-align: center;
+        }
+
+        .notas-table th {
+            background: #e8e8e8;
+            font-weight: bold;
+        }
+
+        .notas-table td:first-child {
+            text-align: left;
+            font-weight: bold;
+        }
+
+        /* Frequência */
+        .frequencia {
+            margin: 15px 0;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .frequencia-card {
+            text-align: center;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 45%;
+        }
+
+        .frequencia-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .frequencia-label {
+            font-size: 9px;
+            color: #666;
+        }
+
+        /* Assinaturas */
+        .assinaturas {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .assinatura {
+            text-align: center;
+            width: 30%;
+        }
+
+        .assinatura-line {
+            border-top: 1px solid #333;
+            margin-top: 25px;
+            padding-top: 5px;
+        }
+
+        .assinatura-label {
+            font-size: 8px;
+            margin-top: 5px;
+        }
+
+        /* Rodapé */
+        .footer {
+            text-align: center;
+            font-size: 7px;
+            color: #999;
+            margin-top: 20px;
+            padding-top: 8px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="boletim-container">
+        <!-- Cabeçalho - mesmo padrão do base_relatorio -->
+        <div class="report-header">
+            <!-- LOGO: prioriza logo do banco, depois arquivo estático -->
+            <div class="logo-area">
+                {% if escola and escola.logo %}
+                    <img src="data:image/png;base64,{{ escola.logo }}"
+                         alt="Logo da Escola"
+                         onerror="this.src='/static/img/escola_logo.png'; this.onerror=function(){this.style.display='none'}">
+                {% else %}
+                    <img src="/static/img/escola_logo.png"
+                         alt="Logo da Escola"
+                         onerror="this.src='/static/img/escola_logo.png'; this.onerror=function(){this.style.display='none'}">
+                {% endif %}
+            </div>
+
+            <!-- DADOS DA ESCOLA -->
+            <div class="header-info">
+                <h1></h1>
+
+                <div class="escola-nome">{{ escola.nome if escola else 'Escola ElShadai' }}</div>
+
+                {% if escola and escola.cnpj %}
+                    <div class="escola-detalhe">CNPJ: {{ escola.cnpj }}</div>
+                {% endif %}
+
+                {% if escola and escola.endereco %}
+                    <div class="escola-detalhe">
+                        {{ escola.endereco }}{% if escola.numero %}, {{ escola.numero }}{% endif %}
+                        {% if escola.complemento %} — {{ escola.complemento }}{% endif %}
+                    </div>
+                    <div class="escola-detalhe">
+                        {{ escola.bairro }}{% if escola.bairro and escola.cidade %} · {% endif %}{{ escola.cidade }}
+                        {% if escola.uf %}/{{ escola.uf }}{% endif %}
+                        {% if escola.cep %} · CEP: {{ escola.cep }}{% endif %}
+                    </div>
+                {% endif %}
+
+                {% if escola and escola.telefone %}
+                    <div class="escola-detalhe">Tel.: {{ escola.telefone }}</div>
+                {% endif %}
+
+                {% if escola and (escola.email or escola.site) %}
+                    <div class="escola-detalhe">
+                        {% if escola.email %}
+                            {{ escola.email }}
+                        {% endif %}
+                        {% if escola.email and escola.site %} · {% endif %}
+                        {% if escola.site %}
+                            {{ escola.site }}
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                {% if escola and escola.informacoes_adicionais %}
+                    <div class="escola-detalhe">{{ escola.informacoes_adicionais }}</div>
+                {% endif %}
+
+                <div class="date">Gerado em: {{ datetime.now().strftime("%d/%m/%Y às %H:%M") if datetime else "07/04/2026" }}</div>
+            </div>
+        </div>
+
+        <!-- Título secundário -->
+        <div class="title">BOLETIM ESCOLAR</div>
+
+        <!-- Dados do Aluno -->
+        <div class="student-info">
+            <p><strong>Aluno(a):</strong> {{ aluno.nome }}</p>
+            <p><strong>Turma:</strong> {{ aluno.turma_nome }} | <strong>Ano Letivo:</strong> {{ ano }}</p>
+            <p><strong>Matrícula:</strong> #{{ "%06d"|format(aluno.id) }}</p>
+        </div>
+
+        <!-- Tabela de Notas -->
+        <table class="notas-table">
+            <thead>
+                <tr>
+                    <th style="width: 25%">Disciplina</th>
+                    <th style="width: 9%">1º Bim</th>
+                    <th style="width: 9%">2º Bim</th>
+                    <th style="width: 9%">3º Bim</th>
+                    <th style="width: 9%">4º Bim</th>
+                    <th style="width: 10%">Média</th>
+                    <th style="width: 29%">Situação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for disciplina in boletim.disciplinas %}
+                <tr>
+                    <td style="text-align: left">{{ disciplina.nome }}</td>
+                    <td>{{ "%.1f"|format(disciplina.notas[1]) if disciplina.notas[1] else '-' }}</td>
+                    <td>{{ "%.1f"|format(disciplina.notas[2]) if disciplina.notas[2] else '-' }}</td>
+                    <td>{{ "%.1f"|format(disciplina.notas[3]) if disciplina.notas[3] else '-' }}</td>
+                    <td>{{ "%.1f"|format(disciplina.notas[4]) if disciplina.notas[4] else '-' }}</td>
+                    <td><strong>{{ "%.1f"|format(disciplina.media) }}</strong></td>
+                    <td>
+                        {% if disciplina.media >= 7 %}
+                            Aprovado
+                        {% elif disciplina.media >= 5 %}
+                            Recuperação
+                        {% elif disciplina.media > 0 %}
+                            Reprovado
+                        {% else %}
+                            Pendente
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot style="background: #f5f5f5;">
+                <tr>
+                    <td colspan="5"><strong>Média Geral</strong></td>
+                    <td><strong>{{ "%.1f"|format(boletim.media_geral) }}</strong></td>
+                    <td>
+                        {% if boletim.media_geral >= 7 %}
+                            <strong>APROVADO</strong>
+                        {% elif boletim.media_geral >= 5 %}
+                            <strong>RECUPERAÇÃO</strong>
+                        {% elif boletim.media_geral > 0 %}
+                            <strong>REPROVADO</strong>
+                        {% else %}
+                            <strong>PENDENTE</strong>
+                        {% endif %}
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <!-- Frequência -->
+        <div class="frequencia">
+            <div class="frequencia-card">
+                <div class="frequencia-value">{{ boletim.total_aulas }}</div>
+                <div class="frequencia-label">Total de Aulas</div>
+            </div>
+            <div class="frequencia-card">
+                <div class="frequencia-value">{{ "%.1f"|format(boletim.frequencia) }}%</div>
+                <div class="frequencia-label">Frequência</div>
+            </div>
+        </div>
+
+        <!-- Assinaturas -->
+        <div class="assinaturas">
+            <div class="assinatura">
+                <div class="assinatura-line"></div>
+                <div class="assinatura-label">Coordenador(a) Pedagógico(a)</div>
+            </div>
+            <div class="assinatura">
+                <div class="assinatura-line"></div>
+                <div class="assinatura-label">Diretor(a)</div>
+            </div>
+            <div class="assinatura">
+                <div class="assinatura-line"></div>
+                <div class="assinatura-label">Secretário(a)</div>
+            </div>
+        </div>
+
+        <!-- Rodapé -->
+        <div class="footer">
+            ElshadaiSys - Sistema de Gestão Escolar | Documento gerado eletronicamente
+        </div>
+    </div>
+
+    <script>
+        // Imprimir automaticamente ao carregar
+        window.onload = function() {
+            window.print();
+        };
+    </script>
+</body>
+</html>

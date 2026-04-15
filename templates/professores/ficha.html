@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block titulo %}Ficha do Professor - {{ professor.nome }}{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-12">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Ficha do Professor</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElshadaiSys</span>
+            <span class="mx-2">/</span>
+            <span>Professores</span>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">{{ professor.nome }}</span>
+        </nav>
+    </div>
+    <div class="flex gap-3">
+        <a href="{{ url_for('editar_professor', id=professor.id) }}" class="bg-primary text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined">edit</span> Editar
+        </a>
+        <a href="{{ url_for('listar_professores') }}" class="bg-surface-container-high px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined">arrow_back</span> Voltar
+        </a>
+    </div>
+</header>
+
+<div class="space-y-8">
+    <!-- Card Principal -->
+    <div class="bg-gradient-to-r from-primary/5 to-primary-container/5 rounded-2xl editorial-shadow overflow-hidden">
+        <div class="p-8">
+            <div class="flex flex-col md:flex-row gap-8 items-center md:items-start">
+                <div class="flex-shrink-0">
+                    <div class="w-40 h-40 rounded-full bg-surface-container-high flex items-center justify-center overflow-hidden border-4 border-primary shadow-lg">
+                        {% if professor.foto %}
+                            <img src="/{{ professor.foto }}" class="w-full h-full object-cover">
+                        {% else %}
+                            <span class="material-symbols-outlined text-6xl text-outline">person</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="flex-1 text-center md:text-left">
+                    <h2 class="font-headline text-3xl font-extrabold mb-2">{{ professor.nome }}</h2>
+                    <div class="flex flex-wrap gap-3 justify-center md:justify-start mb-4">
+                        <span class="px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant text-sm">
+                            <span class="material-symbols-outlined text-sm">school</span> {{ professor.especialidade }}
+                        </span>
+                        <span class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-sm">
+                            <span class="material-symbols-outlined text-sm">event</span> Contratado: {{ professor.data_contratacao }}
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary">email</span> {{ professor.email }}</div>
+                        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary">phone</span> {{ professor.telefone }}</div>
+                        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary">payments</span> R$ {{ "%.2f"|format(professor.salario) }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Dados Pessoais -->
+        <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+            <div class="px-8 py-5 bg-surface-container-low border-b">
+                <div class="flex items-center gap-3"><span class="material-symbols-outlined text-primary">badge</span><h3 class="font-bold text-xl">Dados Pessoais</h3></div>
+            </div>
+            <div class="p-8 space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="text-[10px] font-bold uppercase text-outline">Nome Completo</label><p class="text-sm font-medium">{{ professor.nome }}</p></div>
+                    <div><label class="text-[10px] font-bold uppercase text-outline">CPF</label><p class="text-sm font-medium">{{ professor.cpf }}</p></div>
+                    <div><label class="text-[10px] font-bold uppercase text-outline">RG</label><p class="text-sm font-medium">{{ professor.rg or 'Não informado' }}</p></div>
+                    <div><label class="text-[10px] font-bold uppercase text-outline">Data Nasc.</label><p class="text-sm font-medium">{{ professor.data_nascimento or 'Não informada' }}</p></div>
+                    <div><label class="text-[10px] font-bold uppercase text-outline">Telefone</label><p class="text-sm font-medium">{{ professor.telefone }}</p></div>
+                    <div><label class="text-[10px] font-bold uppercase text-outline">E-mail</label><p class="text-sm font-medium">{{ professor.email }}</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Endereço -->
+        <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+            <div class="px-8 py-5 bg-surface-container-low border-b">
+                <div class="flex items-center gap-3"><span class="material-symbols-outlined text-primary">home</span><h3 class="font-bold text-xl">Endereço</h3></div>
+            </div>
+            <div class="p-8">
+                <div><label class="text-[10px] font-bold uppercase text-outline">Logradouro</label><p class="text-sm font-medium">{{ professor.endereco or 'Não informado' }}{% if professor.numero %}, {{ professor.numero }}{% endif %}</p></div>
+                {% if professor.complemento %}<div class="mt-3"><label class="text-[10px] font-bold uppercase text-outline">Complemento</label><p class="text-sm font-medium">{{ professor.complemento }}</p></div>{% endif %}
+                <div class="grid grid-cols-2 gap-4 mt-3">
+                    <div><label class="text-[10px] font-bold uppercase text-outline">Bairro</label><p class="text-sm font-medium">{{ professor.bairro or 'Não informado' }}</p></div>
+                    <div><label class="text-[10px] font-bold uppercase text-outline">Cidade</label><p class="text-sm font-medium">{{ professor.cidade or 'Não informado' }}</p></div>
+                    <div><label class="text-[10px] font-bold uppercase text-outline">CEP</label><p class="text-sm font-medium">{{ professor.cep or 'Não informado' }}</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formação Acadêmica -->
+        <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+            <div class="px-8 py-5 bg-surface-container-low border-b">
+                <div class="flex items-center gap-3"><span class="material-symbols-outlined text-primary">school</span><h3 class="font-bold text-xl">Formação Acadêmica</h3></div>
+            </div>
+            <div class="p-8 space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="text-[10px] font-bold uppercase text-outline">Especialidade</label><p class="text-sm font-medium">{{ professor.especialidade }}</p></div>
+                    <div><label class="text-[10px] font-bold uppercase text-outline">Formação</label><p class="text-sm font-medium">{{ professor.formacao or 'Não informada' }}</p></div>
+                    <div><label class="text-[10px] font-bold uppercase text-outline">Instituição</label><p class="text-sm font-medium">{{ professor.instituicao or 'Não informada' }}</p></div>
+                    <div><label class="text-[10px] font-bold uppercase text-outline">Ano Formação</label><p class="text-sm font-medium">{{ professor.ano_formacao or 'Não informado' }}</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documentos -->
+        <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+            <div class="px-8 py-5 bg-surface-container-low border-b">
+                <div class="flex items-center gap-3"><span class="material-symbols-outlined text-primary">folder</span><h3 class="font-bold text-xl">Documentos</h3></div>
+            </div>
+            <div class="p-8">
+                {% set docs = [
+                    {'key': 'rg', 'nome': 'RG', 'icon': 'badge'},
+                    {'key': 'cpf', 'nome': 'CPF', 'icon': 'credit_card'},
+                    {'key': 'diploma', 'nome': 'Diploma/Certificado', 'icon': 'school'},
+                    {'key': 'comprovante', 'nome': 'Comprovante de Residência', 'icon': 'home'}
+                ] %}
+                {% for doc in docs %}
+                <div class="flex items-center justify-between p-3 bg-surface-container-low rounded-lg mb-2">
+                    <div class="flex items-center gap-3"><span class="material-symbols-outlined text-primary">{{ doc.icon }}</span><span>{{ doc.nome }}</span></div>
+                    {% if professor.documentos and professor.documentos[doc.key] %}
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-success">✓ Enviado</span>
+                            <a href="/{{ professor.documentos[doc.key] }}" target="_blank" class="text-primary text-sm flex items-center gap-1"><span class="material-symbols-outlined text-sm">visibility</span> Ver</a>
+                        </div>
+                    {% else %}<span class="text-xs text-outline">Não enviado</span>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Turmas Ministradas -->
+        <div class="lg:col-span-2 bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+            <div class="px-8 py-5 bg-surface-container-low border-b">
+                <div class="flex items-center gap-3"><span class="material-symbols-outlined text-primary">class</span><h3 class="font-bold text-xl">Turmas Ministradas</h3></div>
+            </div>
+            <div class="p-8">
+                {% set turmas_professor = turmas|selectattr('professor_id', 'equalto', professor.id)|list %}
+                {% if turmas_professor %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {% for turma in turmas_professor %}
+                        <div class="p-4 bg-surface-container-low rounded-lg">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-bold">{{ turma.nome }}</span>
+                                <span class="text-xs px-2 py-1 rounded-full bg-primary-fixed">{{ turma.turno }}</span>
+                            </div>
+                            <p class="text-sm text-outline">{{ turma.serie }}</p>
+                            <p class="text-xs text-outline mt-2">{{ turma.alunos_matriculados|length }}/{{ turma.capacidade }} alunos</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-8"><span class="material-symbols-outlined text-5xl text-outline">class</span><p class="text-outline">Nenhuma turma atribuída</p></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="flex justify-end gap-4">
+        <button onclick="window.print()" class="px-6 py-3 rounded-xl border font-bold flex items-center gap-2"><span class="material-symbols-outlined">print</span> Imprimir Ficha</button>
+    </div>
+</div>
+
+<style>@media print{.sidebar,.top-bar,.fixed,.btn,button{display:none!important}.main-content{margin-left:0!important;padding:0!important}body{background:white}.editorial-shadow{box-shadow:none;border:1px solid #ddd}}</style>
+{% endblock %}

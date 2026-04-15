@@ -1,0 +1,406 @@
+{% extends "base.html" %}
+
+{% block titulo %}Editar Lançamento{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-12">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Editar Lançamento</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElShadaiSys</span>
+            <span class="mx-2">/</span>
+            <a href="{{ url_for('dashboard_financeiro') }}" class="hover:text-primary">Financeiro</a>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">#{{ lancamento.id }}</span>
+        </nav>
+    </div>
+    <div class="flex gap-3">
+        <a href="{{ url_for('detalhar_lancamento', id=lancamento.id) }}"
+           class="bg-surface-container-high text-on-surface-variant px-6 py-3 rounded-xl font-headline font-bold flex items-center gap-2 hover:bg-surface-container-highest transition-all">
+            <span class="material-symbols-outlined">arrow_back</span>
+            Voltar
+        </a>
+    </div>
+</header>
+
+<form method="POST" action="{{ url_for('editar_lancamento', id=lancamento.id) }}" enctype="multipart/form-data" class="space-y-8">
+
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+
+        <!-- BLOCO 1 — INFORMAÇÕES PRINCIPAIS -->
+        <div class="p-8 border-b border-surface-container">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="material-symbols-outlined text-primary">info</span>
+                <h2 class="font-headline text-xl font-bold text-on-surface">Informações Principais</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Data *</label>
+                    <input type="date" name="data" required
+                           value="{{ lancamento.data if lancamento.data is string else lancamento.data.strftime('%Y-%m-%d') }}"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Tipo *</label>
+                    <select name="tipo" id="tipo" required onchange="mudarTipo()"
+                            class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                        <option value="Receita" {% if lancamento.tipo == 'Receita' %}selected{% endif %}>💰 Receita</option>
+                        <option value="Despesa" {% if lancamento.tipo == 'Despesa' %}selected{% endif %}>📉 Despesa</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Valor *</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-outline">R$</span>
+                        <input type="number" name="valor" required step="0.01" min="0"
+                               value="{{ '%.2f'|format(lancamento.valor) }}"
+                               class="w-full pl-10 pr-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Conta (Plano de Contas) *</label>
+                    <select name="conta_id" required id="conta_id"
+                            class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                        <option value="">Selecione uma conta</option>
+                        {% for conta in plano_contas %}
+                        <option value="{{ conta.id }}"
+                                data-tipo="{{ conta.tipo }}"
+                                {% if conta.id == lancamento.conta_id %}selected{% endif %}>
+                            {{ conta.codigo }} - {{ conta.nome }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- BLOCO 2 — RELACIONAMENTO -->
+        <div class="p-8 border-b border-surface-container">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="material-symbols-outlined text-primary">link</span>
+                <h2 class="font-headline text-xl font-bold text-on-surface">Relacionamento</h2>
+            </div>
+
+            <!-- RECEITA - Aluno -->
+            <div id="bloco-receita" class="{% if lancamento.tipo == 'Despesa' %}hidden{% endif %}">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Aluno</label>
+                        <select name="aluno_id"
+                                class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                            <option value="">Nenhum</option>
+                            {% for aluno in alunos %}
+                            <option value="{{ aluno.id }}"
+                                    {% if aluno.id|string == lancamento.aluno_id|string %}selected{% endif %}>
+                                {{ aluno.nome }} — {{ aluno.cpf }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Descrição *</label>
+                        <input type="text" name="descricao" required
+                               value="{{ lancamento.descricao }}"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                    </div>
+                </div>
+            </div>
+
+            <!-- DESPESA - Fornecedor ou Professor -->
+            <div id="bloco-despesa" class="{% if lancamento.tipo == 'Receita' %}hidden{% endif %}">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Tipo de Beneficiário</label>
+                        <select id="tipo_beneficiario" onchange="trocarBeneficiario()"
+                                class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                            <option value="fornecedor" {% if lancamento.fornecedor_id %}selected{% endif %}>Fornecedor / Empresa</option>
+                            <option value="professor" {% if lancamento.professor_id %}selected{% endif %}>Professor / Funcionário</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Descrição *</label>
+                        <input type="text" name="descricao" required
+                               value="{{ lancamento.descricao }}"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                    </div>
+                    <!-- Fornecedor -->
+                    <div id="campo-fornecedor" class="{% if lancamento.professor_id %}hidden{% endif %}">
+                        <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Fornecedor</label>
+                        <select name="fornecedor_id"
+                                class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                            <option value="">Selecione</option>
+                            {% for f in fornecedores %}
+                            <option value="{{ f.id }}" {% if lancamento.fornecedor_id == f.id %}selected{% endif %}>
+                                {{ f.nome }} — {{ f.documento or '' }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <!-- Professor -->
+                    <div id="campo-professor" class="{% if not lancamento.professor_id %}hidden{% endif %}">
+                        <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Professor / Funcionário</label>
+                        <select name="professor_id"
+                                class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                            <option value="">Selecione</option>
+                            {% for p in professores %}
+                            <option value="{{ p.id }}" {% if lancamento.professor_id == p.id %}selected{% endif %}>
+                                {{ p.nome }} — {{ p.especialidade }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BLOCO 3 — PAGAMENTO -->
+        <div class="p-8 border-b border-surface-container">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="material-symbols-outlined text-primary">payments</span>
+                <h2 class="font-headline text-xl font-bold text-on-surface">Pagamento</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Forma de Pagamento</label>
+                    <select name="forma_pagamento"
+                            class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                        <option value="">Selecione</option>
+                        {% for fp in ['Dinheiro','PIX','Cartão','Boleto','Transferência'] %}
+                        <option value="{{ fp }}" {% if lancamento.forma_pagamento == fp %}selected{% endif %}>{{ fp }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Tipo de Documento</label>
+                    <select name="tipo_documento"
+                            class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                        <option value="">Selecione</option>
+                        {% for td in ['Nota Fiscal','Recibo','Contrato','Boleto','Outro'] %}
+                        <option value="{{ td }}" {% if lancamento.tipo_documento == td %}selected{% endif %}>{{ td }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Número do Documento</label>
+                    <input type="text" name="numero_documento"
+                           value="{{ lancamento.numero_documento or '' }}"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                </div>
+            </div>
+        </div>
+
+        <!-- BLOCO 4 — CONTROLE -->
+        <div class="p-8 border-b border-surface-container">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="material-symbols-outlined text-primary">event</span>
+                <h2 class="font-headline text-xl font-bold text-on-surface">Controle</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Status *</label>
+                    <select name="status" required id="status" onchange="mudarStatus()"
+                            class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                        {% for s in ['Pendente','Pago','Vencido','Cancelado'] %}
+                        <option value="{{ s }}" {% if lancamento.status == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Data de Vencimento</label>
+                    <input type="date" name="data_vencimento" id="data_vencimento"
+                           value="{{ lancamento.data_vencimento or '' }}"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                </div>
+
+                <div id="div_data_pagamento" class="{% if lancamento.status != 'Pago' %}hidden{% endif %}">
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Data de Pagamento</label>
+                    <input type="date" name="data_pagamento" id="data_pagamento"
+                           value="{{ lancamento.data_pagamento or '' }}"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                </div>
+            </div>
+        </div>
+
+        <!-- BLOCO 5 — EXTRA -->
+        <div class="p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="material-symbols-outlined text-primary">more_horiz</span>
+                <h2 class="font-headline text-xl font-bold text-on-surface">Informações Adicionais</h2>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Observação</label>
+                    <textarea name="observacao" rows="3"
+                              class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">{{ lancamento.observacao or '' }}</textarea>
+                </div>
+
+                <!-- Documento atual -->
+                {% if lancamento.caminho_documento %}
+                <div class="flex items-center gap-3 p-4 bg-surface-container-low rounded-xl">
+                    <span class="material-symbols-outlined text-primary">attach_file</span>
+                    <div class="flex-1">
+                        <p class="text-xs font-bold text-outline uppercase tracking-widest mb-0.5">Documento atual</p>
+                        <a href="/uploads/{{ lancamento.caminho_documento }}" target="_blank"
+                           class="text-sm text-primary hover:underline">
+                            {{ lancamento.caminho_documento.split('/')[-1] }}
+                        </a>
+                    </div>
+                    <span class="text-xs text-outline">Envie um novo para substituir</span>
+                </div>
+                {% endif %}
+
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">
+                        {{ 'Substituir Documento' if lancamento.caminho_documento else 'Documento Digital' }}
+                    </label>
+                    <div class="border-2 border-dashed border-outline-variant rounded-xl p-6 text-center hover:border-primary transition-colors cursor-pointer" id="uploadArea">
+                        <input type="file" name="documento" id="documento" accept=".pdf,.jpg,.jpeg,.png" class="hidden">
+                        <span class="material-symbols-outlined text-4xl text-outline mb-2">cloud_upload</span>
+                        <p class="text-sm text-outline mb-1">Clique para anexar</p>
+                        <p class="text-xs text-outline">PDF, JPG, PNG (máx. 10MB)</p>
+                    </div>
+                    <div id="nome_arquivo" class="text-xs text-green-600 mt-2 hidden"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTÕES -->
+    <div class="flex justify-between gap-4">
+        <div class="flex gap-3">
+            <!-- Botão Confirmar Pagamento -->
+            {% if lancamento.status != 'Pago' %}
+            <button type="button" onclick="confirmarPagamento()"
+                    class="px-6 py-3 rounded-xl bg-green-600 text-white font-headline font-bold hover:bg-green-700 transition-all flex items-center gap-2">
+                <span class="material-symbols-outlined">check_circle</span>
+                Confirmar Pagamento
+            </button>
+            {% endif %}
+            
+            <!-- Botão Excluir -->
+            <form method="POST" action="{{ url_for('excluir_lancamento', id=lancamento.id) }}"
+                  onsubmit="return confirm('Confirma a exclusão deste lançamento? Esta ação não pode ser desfeita.')">
+                <button type="submit"
+                        class="px-6 py-3 rounded-xl border border-red-200 text-red-600 font-headline font-bold hover:bg-red-50 transition-all flex items-center gap-2">
+                    <span class="material-symbols-outlined">delete</span>
+                    Excluir
+                </button>
+            </form>
+        </div>
+
+        <div class="flex gap-3">
+            <a href="{{ url_for('detalhar_lancamento', id=lancamento.id) }}"
+               class="px-8 py-3 rounded-xl border border-outline-variant text-on-surface-variant font-headline font-bold hover:bg-surface-container-low transition-all flex items-center gap-2">
+                <span class="material-symbols-outlined">close</span>
+                Cancelar
+            </a>
+            <button type="submit"
+                    class="px-8 py-3 rounded-xl bg-gradient-to-br from-primary to-primary-container text-white font-headline font-bold flex items-center gap-2 editorial-shadow hover:scale-105 transition-all">
+                <span class="material-symbols-outlined">save</span>
+                Salvar Alterações
+            </button>
+        </div>
+    </div>
+</form>
+
+<script>
+function mudarStatus() {
+    const status = document.getElementById('status').value;
+    const divPag = document.getElementById('div_data_pagamento');
+    const dataPag = document.getElementById('data_pagamento');
+    
+    if (status === 'Pago') {
+        divPag.classList.remove('hidden');
+        if (!dataPag.value) dataPag.value = new Date().toISOString().split('T')[0];
+    } else {
+        divPag.classList.add('hidden');
+        dataPag.value = '';
+    }
+}
+
+function mudarTipo() {
+    const tipo = document.getElementById('tipo').value;
+    const blocoReceita = document.getElementById('bloco-receita');
+    const blocoDespesa = document.getElementById('bloco-despesa');
+    const contaSelect = document.getElementById('conta_id');
+    
+    if (tipo === 'Receita') {
+        blocoReceita.classList.remove('hidden');
+        blocoDespesa.classList.add('hidden');
+    } else {
+        blocoReceita.classList.add('hidden');
+        blocoDespesa.classList.remove('hidden');
+    }
+    
+    for (let opt of contaSelect.options) {
+        if (!opt.value) continue;
+        opt.style.display = opt.getAttribute('data-tipo') === tipo ? '' : 'none';
+    }
+}
+
+function trocarBeneficiario() {
+    const tipo = document.getElementById('tipo_beneficiario').value;
+    const campoFornecedor = document.getElementById('campo-fornecedor');
+    const campoProfessor = document.getElementById('campo-professor');
+    
+    if (tipo === 'fornecedor') {
+        campoFornecedor.classList.remove('hidden');
+        campoProfessor.classList.add('hidden');
+    } else {
+        campoFornecedor.classList.add('hidden');
+        campoProfessor.classList.remove('hidden');
+    }
+}
+
+function confirmarPagamento() {
+    if (confirm('Confirmar o pagamento deste lançamento?')) {
+        document.getElementById('status').value = 'Pago';
+        document.getElementById('data_pagamento').value = new Date().toISOString().split('T')[0];
+        document.getElementById('div_data_pagamento').classList.remove('hidden');
+        alert('Status alterado para Pago! Não esqueça de clicar em "Salvar Alterações".');
+    }
+}
+
+// Upload
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('documento');
+const nomeArq = document.getElementById('nome_arquivo');
+
+if (uploadArea) {
+    uploadArea.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files[0]) {
+            nomeArq.textContent = `📎 ${fileInput.files[0].name}`;
+            nomeArq.classList.remove('hidden');
+        }
+    });
+}
+
+// Inicializa
+mudarStatus();
+mudarTipo();
+
+// Se for despesa, configura o beneficiário correto
+{% if lancamento.tipo == 'Despesa' %}
+    {% if lancamento.fornecedor_id %}
+        document.getElementById('tipo_beneficiario').value = 'fornecedor';
+        document.getElementById('campo-fornecedor').classList.remove('hidden');
+        document.getElementById('campo-professor').classList.add('hidden');
+    {% elif lancamento.professor_id %}
+        document.getElementById('tipo_beneficiario').value = 'professor';
+        document.getElementById('campo-fornecedor').classList.add('hidden');
+        document.getElementById('campo-professor').classList.remove('hidden');
+    {% endif %}
+{% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "relatorios/relatorio_a4.html" %}
+
+{% block relatorio_content %}
+<section>
+    <h2>1. Objetivo</h2>
+    <p>Este relatório apresenta a relação completa de alunos matriculados no ano letivo de {{ ano_letivo }}, com suas respectivas turmas e situação acadêmica.</p>
+
+    <h2>2. Resumo Geral</h2>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_alunos }}</div>
+            <div class="stat-label">Total de Alunos</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ total_turmas }}</div>
+            <div class="stat-label">Turmas</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ media_idade }} anos</div>
+            <div class="stat-label">Média de Idade</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ taxa_ocupacao }}%</div>
+            <div class="stat-label">Taxa de Ocupação</div>
+        </div>
+    </div>
+
+    <h2>3. Relação de Alunos</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Matrícula</th>
+                <th>Aluno</th>
+                <th>CPF</th>
+                <th>Turma</th>
+                <th>Situação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for aluno in alunos %}
+            <tr>
+                <td>#{{ "%06d"|format(aluno.id) }}</td>
+                <td>{{ aluno.nome }}</td>
+                <td>{{ aluno.cpf }}</td>
+                <td>{{ aluno.turma_nome|default('Não matriculado') }}</td>
+                <td>
+                    {% if aluno.ativo %}
+                        <span class="badge badge-success">Ativo</span>
+                    {% else %}
+                        <span class="badge badge-danger">Inativo</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="alert-box">
+        <strong>📌 INFORMAÇÕES IMPORTANTES</strong><br>
+        • Total de alunos ativos: {{ total_ativos }}<br>
+        • Total de alunos inativos: {{ total_inativos }}<br>
+        • Turma com maior número de alunos: {{ turma_mais_alunos }}
+    </div>
+
+    <div class="flowchart">
+        MATRÍCULA → TURMA → FREQUÊNCIA → AVALIAÇÃO → APROVAÇÃO
+    </div>
+</section>
+{% endblock %}

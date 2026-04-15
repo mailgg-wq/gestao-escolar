@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+
+{% block titulo %}Lançamento #{{ lancamento.id }}{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-10">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">
+            Lançamento <span class="text-primary">#{{ lancamento.id }}</span>
+        </h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElShadaiSys</span>
+            <span class="mx-2">/</span>
+            <a href="{{ url_for('dashboard_financeiro') }}" class="hover:text-primary">Financeiro</a>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">Detalhe</span>
+        </nav>
+    </div>
+    <div class="flex gap-3">
+        <a href="{{ url_for('editar_lancamento', id=lancamento.id) }}"
+           class="bg-primary text-white px-6 py-3 rounded-xl font-headline font-bold flex items-center gap-2 hover:opacity-90 transition-all">
+            <span class="material-symbols-outlined">edit</span>
+            Editar
+        </a>
+        <a href="{{ url_for('dashboard_financeiro') }}"
+           class="bg-surface-container-high text-on-surface-variant px-6 py-3 rounded-xl font-headline font-bold flex items-center gap-2 hover:bg-surface-container-highest transition-all">
+            <span class="material-symbols-outlined">arrow_back</span>
+            Voltar
+        </a>
+    </div>
+</header>
+
+<!-- ===== CARD PRINCIPAL ===== -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+
+    <!-- Coluna esquerda — dados principais -->
+    <div class="lg:col-span-2 space-y-6">
+
+        <!-- Resumo do lançamento -->
+        <div class="bg-surface-container-lowest rounded-2xl editorial-shadow overflow-hidden">
+            <div class="px-8 py-5 border-b border-surface-container flex items-center gap-3
+                        {% if lancamento.tipo == 'Receita' %}bg-green-50{% else %}bg-red-50{% endif %}">
+                <span class="material-symbols-outlined text-2xl
+                    {% if lancamento.tipo == 'Receita' %}text-green-600{% else %}text-red-600{% endif %}">
+                    {% if lancamento.tipo == 'Receita' %}arrow_circle_up{% else %}arrow_circle_down{% endif %}
+                </span>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-widest
+                        {% if lancamento.tipo == 'Receita' %}text-green-700{% else %}text-red-700{% endif %}">
+                        {{ lancamento.tipo }}
+                    </p>
+                    <p class="font-headline text-2xl font-extrabold
+                        {% if lancamento.tipo == 'Receita' %}text-green-900{% else %}text-red-900{% endif %}">
+                        R$ {{ "%.2f"|format(lancamento.valor) }}
+                    </p>
+                </div>
+                <div class="ml-auto">
+                    <span class="inline-flex px-3 py-1.5 rounded-full text-sm font-bold
+                        {% if lancamento.status == 'Pago' %}bg-green-100 text-green-700
+                        {% elif lancamento.status == 'Pendente' %}bg-yellow-100 text-yellow-700
+                        {% elif lancamento.status == 'Vencido' %}bg-red-100 text-red-700
+                        {% else %}bg-gray-100 text-gray-600{% endif %}">
+                        {{ lancamento.status }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="p-8">
+                <h3 class="font-headline text-lg font-bold text-on-surface mb-6">{{ lancamento.descricao }}</h3>
+
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-outline mb-1">Data</p>
+                        <p class="font-medium text-on-surface">{{ lancamento.data }}</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-outline mb-1">Conta</p>
+                        <p class="font-medium text-on-surface">
+                            {% if conta %}{{ conta['codigo'] }} — {{ conta['nome'] }}
+                            {% else %}{{ lancamento.conta_id }}{% endif %}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-outline mb-1">Forma de Pagamento</p>
+                        <p class="font-medium text-on-surface">{{ lancamento.forma_pagamento or '—' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-outline mb-1">Vencimento</p>
+                        <p class="font-medium text-on-surface">{{ lancamento.data_vencimento or '—' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-outline mb-1">Data de Pagamento</p>
+                        <p class="font-medium text-on-surface">{{ lancamento.data_pagamento or '—' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-outline mb-1">Tipo de Documento</p>
+                        <p class="font-medium text-on-surface">{{ lancamento.tipo_documento or '—' }}</p>
+                    </div>
+                    {% if lancamento.numero_documento %}
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-outline mb-1">Nº Documento</p>
+                        <p class="font-medium text-on-surface">{{ lancamento.numero_documento }}</p>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-outline mb-1">Cadastrado em</p>
+                        <p class="font-medium text-on-surface">{{ lancamento.data_cadastro or '—' }}</p>
+                    </div>
+                </div>
+
+                {% if lancamento.observacao %}
+                <div class="mt-6 pt-6 border-t border-surface-container">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Observação</p>
+                    <p class="text-sm text-on-surface-variant">{{ lancamento.observacao }}</p>
+                </div>
+                {% endif %}
+
+                {% if lancamento.caminho_documento %}
+                <div class="mt-6 pt-6 border-t border-surface-container">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-outline mb-3">Documento Anexado</p>
+                    <a href="/uploads/{{ lancamento.caminho_documento }}" target="_blank"
+                       class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container text-primary text-sm font-bold hover:bg-surface-container-high transition-all">
+                        <span class="material-symbols-outlined text-base">attach_file</span>
+                        {{ lancamento.caminho_documento.split('/')[-1] }}
+                        <span class="material-symbols-outlined text-base">open_in_new</span>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ===== MENSALIDADES DO ALUNO ===== -->
+        {% if aluno and mensalidades_aluno %}
+        <div class="bg-surface-container-lowest rounded-2xl editorial-shadow overflow-hidden">
+            <div class="px-8 py-5 border-b border-surface-container flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-primary">payments</span>
+                    <h3 class="font-headline text-lg font-bold text-on-surface">Mensalidades de {{ aluno.nome }}</h3>
+                    <span class="bg-primary/10 text-primary text-xs font-bold px-2 py-0.5 rounded-full">
+                        {{ mensalidades_aluno|length }}
+                    </span>
+                </div>
+                <a href="{{ url_for('listar_mensalidades') }}?aluno_id={{ aluno.id }}"
+                   class="text-primary text-sm hover:underline">Ver todas</a>
+            </div>
+
+            <!-- Resumo inadimplência -->
+            {% set total_pendente = mensalidades_aluno | selectattr('status', 'equalto', 'Pendente') | list | length %}
+            {% set total_atrasado = mensalidades_aluno | selectattr('status', 'equalto', 'Atrasado') | list | length %}
+            {% if total_pendente > 0 or total_atrasado > 0 %}
+            <div class="px-8 py-3 bg-yellow-50 border-b border-yellow-100 flex items-center gap-2">
+                <span class="material-symbols-outlined text-yellow-600 text-base">warning</span>
+                <p class="text-xs font-bold text-yellow-700">
+                    {{ total_atrasado }} em atraso · {{ total_pendente }} pendente{{ 's' if total_pendente != 1 }}
+                </p>
+            </div>
+            {% endif %}
+
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-surface-container-low/50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-bold uppercase text-outline">Competência</th>
+                            <th class="px-6 py-3 text-right text-xs font-bold uppercase text-outline">Valor</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold uppercase text-outline">Vencimento</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold uppercase text-outline">Pagamento</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold uppercase text-outline">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-surface-container">
+                        {% set meses_nomes = ['','Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'] %}
+                        {% for m in mensalidades_aluno[:12] %}
+                        <tr class="hover:bg-surface-container-low/50 transition-colors">
+                            <td class="px-6 py-3 text-sm font-medium">
+                                {{ meses_nomes[m.mes] }}/{{ m.ano }}
+                            </td>
+                            <td class="px-6 py-3 text-sm text-right font-bold text-on-surface">
+                                R$ {{ "%.2f"|format(m.valor) }}
+                            </td>
+                            <td class="px-6 py-3 text-sm text-outline">{{ m.data_vencimento or '—' }}</td>
+                            <td class="px-6 py-3 text-sm text-outline">{{ m.data_pagamento or '—' }}</td>
+                            <td class="px-6 py-3">
+                                <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold
+                                    {% if m.status.value == 'Pago' %}bg-green-100 text-green-700
+                                    {% elif m.status.value == 'Atrasado' %}bg-red-100 text-red-700
+                                    {% else %}bg-yellow-100 text-yellow-700{% endif %}">
+                                    {{ m.status.value }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ===== HISTÓRICO DE SALÁRIOS (folha de pagamento) ===== -->
+        {% if eh_salario and salarios_professor %}
+        <div class="bg-surface-container-lowest rounded-2xl editorial-shadow overflow-hidden">
+            <div class="px-8 py-5 border-b border-surface-container flex items-center gap-3">
+                <span class="material-symbols-outlined text-primary">person_pin</span>
+                <h3 class="font-headline text-lg font-bold text-on-surface">Histórico — Folha de Pagamento</h3>
+                <span class="bg-primary/10 text-primary text-xs font-bold px-2 py-0.5 rounded-full">
+                    {{ salarios_professor|length }}
+                </span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-surface-container-low/50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-bold uppercase text-outline">Data</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold uppercase text-outline">Descrição</th>
+                            <th class="px-6 py-3 text-right text-xs font-bold uppercase text-outline">Valor</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold uppercase text-outline">Status</th>
+                            <th class="px-6 py-3 text-center text-xs font-bold uppercase text-outline">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-surface-container">
+                        {% for s in salarios_professor[:24] %}
+                        <tr class="hover:bg-surface-container-low/50 transition-colors
+                                   {% if s.id == lancamento.id %}bg-primary/5{% endif %}">
+                            <td class="px-6 py-3 text-sm">{{ s.data }}</td>
+                            <td class="px-6 py-3 text-sm font-medium">{{ s.descricao }}</td>
+                            <td class="px-6 py-3 text-sm text-right font-bold text-red-600">
+                                R$ {{ "%.2f"|format(s.valor) }}
+                            </td>
+                            <td class="px-6 py-3">
+                                <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold
+                                    {% if s.status == 'Pago' %}bg-green-100 text-green-700
+                                    {% elif s.status == 'Pendente' %}bg-yellow-100 text-yellow-700
+                                    {% else %}bg-red-100 text-red-700{% endif %}">
+                                    {{ s.status }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-3 text-center">
+                                {% if s.id != lancamento.id %}
+                                <a href="{{ url_for('detalhar_lancamento', id=s.id) }}"
+                                   class="text-xs text-primary hover:underline">Ver</a>
+                                {% else %}
+                                <span class="text-xs text-outline font-bold">atual</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="bg-surface-container-low">
+                        <tr>
+                            <td colspan="2" class="px-6 py-3 text-xs font-bold uppercase text-outline">Total</td>
+                            <td class="px-6 py-3 text-sm text-right font-extrabold text-red-700">
+                                R$ {{ "%.2f"|format(salarios_professor | sum(attribute='valor')) }}
+                            </td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- Coluna direita — info do aluno / ações -->
+    <div class="space-y-6">
+
+        <!-- Card do Aluno -->
+        {% if aluno %}
+        <div class="bg-surface-container-lowest rounded-2xl editorial-shadow p-6">
+            <div class="flex items-center gap-3 mb-5">
+                <span class="material-symbols-outlined text-primary">school</span>
+                <h3 class="font-headline font-bold text-on-surface">Aluno Vinculado</h3>
+            </div>
+
+            <div class="flex items-center gap-4 mb-5">
+                {% if aluno.foto %}
+                <img src="/uploads/{{ aluno.foto }}" class="w-14 h-14 rounded-full object-cover">
+                {% else %}
+                <div class="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-primary text-2xl">person</span>
+                </div>
+                {% endif %}
+                <div>
+                    <p class="font-headline font-bold text-on-surface">{{ aluno.nome }}</p>
+                    <p class="text-xs text-outline">{{ aluno.cpf }}</p>
+                </div>
+            </div>
+
+            <div class="space-y-3 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-outline">Turma</span>
+                    <span class="font-medium">{{ aluno.turma_id or '—' }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-outline">Telefone</span>
+                    <span class="font-medium">{{ aluno.telefone or '—' }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-outline">Status</span>
+                    <span class="font-bold {% if aluno.ativo %}text-green-600{% else %}text-red-600{% endif %}">
+                        {{ 'Ativo' if aluno.ativo else 'Inativo' }}
+                    </span>
+                </div>
+            </div>
+
+            <a href="{{ url_for('ficha_aluno', id=aluno.id) }}"
+               class="mt-5 w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container text-primary text-sm font-bold hover:bg-surface-container-high transition-all">
+                <span class="material-symbols-outlined text-base">open_in_new</span>
+                Ver ficha completa
+            </a>
+        </div>
+        {% endif %}
+        
+        {% if fornecedor %}
+        <div class="info-card">
+            <h3 class="font-headline font-bold text-on-surface mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">storefront</span>
+                Fornecedor
+            </h3>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <p class="text-[10px] font-bold uppercase text-outline">Nome</p>
+                    <p class="font-medium">{{ fornecedor.nome }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase text-outline">Tipo</p>
+                    <p class="font-medium">{{ 'Pessoa Jurídica' if fornecedor.tipo == 'PJ' else 'Pessoa Física' }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase text-outline">Documento</p>
+                    <p class="font-medium font-mono">{{ fornecedor.documento or '—' }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase text-outline">Telefone</p>
+                    <p class="font-medium">{{ fornecedor.telefone or '—' }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase text-outline">E-mail</p>
+                    <p class="font-medium">{{ fornecedor.email or '—' }}</p>
+                </div>
+                {% if fornecedor.pix %}
+                <div>
+                    <p class="text-[10px] font-bold uppercase text-outline">PIX</p>
+                    <p class="font-medium">{{ fornecedor.pix }}</p>
+                </div>
+                {% endif %}
+                <div class="col-span-2">
+                    <p class="text-[10px] font-bold uppercase text-outline">Endereço</p>
+                    <p class="font-medium">
+                        {{ fornecedor.endereco or '' }}, {{ fornecedor.numero or '' }}
+                        {% if fornecedor.complemento %} - {{ fornecedor.complemento }}{% endif %}
+                        <br>
+                        {{ fornecedor.bairro or '' }} - {{ fornecedor.cidade or '' }}/{{ fornecedor.uf or '' }}
+                        <br>
+                        CEP: {{ fornecedor.cep or '—' }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Ações rápidas -->
+        <div class="bg-surface-container-lowest rounded-2xl editorial-shadow p-6">
+            <div class="flex items-center gap-3 mb-5">
+                <span class="material-symbols-outlined text-primary">bolt</span>
+                <h3 class="font-headline font-bold text-on-surface">Ações Rápidas</h3>
+            </div>
+
+            <div class="space-y-3">
+                <a href="{{ url_for('editar_lancamento', id=lancamento.id) }}"
+                   class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-surface-container hover:bg-surface-container-high transition-all text-sm font-medium text-on-surface">
+                    <span class="material-symbols-outlined text-primary text-base">edit</span>
+                    Editar lançamento
+                </a>
+
+                {% if lancamento.status == 'Pendente' or lancamento.status == 'Vencido' %}
+                <a href="{{ url_for('editar_lancamento', id=lancamento.id) }}"
+                   class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-green-50 hover:bg-green-100 transition-all text-sm font-medium text-green-700">
+                    <span class="material-symbols-outlined text-green-600 text-base">check_circle</span>
+                    Marcar como Pago
+                </a>
+                {% endif %}
+
+                {% if aluno %}
+                <a href="{{ url_for('cadastrar_lancamento') }}?aluno_id={{ aluno.id }}"
+                   class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-surface-container hover:bg-surface-container-high transition-all text-sm font-medium text-on-surface">
+                    <span class="material-symbols-outlined text-primary text-base">add_circle</span>
+                    Novo lançamento para este aluno
+                </a>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('excluir_lancamento', id=lancamento.id) }}"
+                      onsubmit="return confirm('Confirma a exclusão? Esta ação não pode ser desfeita.')">
+                    <button type="submit"
+                            class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-red-50 hover:bg-red-100 transition-all text-sm font-medium text-red-600">
+                        <span class="material-symbols-outlined text-red-500 text-base">delete</span>
+                        Excluir lançamento
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

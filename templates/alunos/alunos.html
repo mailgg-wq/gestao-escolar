@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block titulo %}Lista de Alunos{% endblock %}
+
+{% block content %}
+<div class="header-actions">
+    <a href="{{ url_for('cadastrar_aluno') }}" class="btn btn-success">
+        <i class="fas fa-plus"></i> Novo Aluno
+    </a>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>CPF</th>
+                <th>Telefone</th>
+                <th>Email</th>
+                <th>Turma</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for aluno in alunos %}
+            <tr>
+                <td>{{ aluno.id }}</td>
+                <td>{{ aluno.nome }}</td>
+                <td>{{ aluno.cpf }}</td>
+                <td>{{ aluno.telefone }}</td>
+                <td>{{ aluno.email }}</td>
+                <td>{{ aluno.turma_id or 'Não matriculado' }}</td>
+                <td>
+                    <a href="{{ url_for('editar_aluno', id=aluno.id) }}" class="btn btn-sm">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{{ url_for('excluir_aluno', id=aluno.id) }}" 
+                       class="btn btn-sm btn-danger"
+                       onclick="return confirm('Tem certeza que deseja excluir?')">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

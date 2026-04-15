@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block titulo %}Relatório Geral{% endblock %}
+
+{% block content %}
+<div class="report-container">
+    <div class="report-header">
+        <h2>Relatório Geral da Escola</h2>
+        <p>Gerado em: {{ datetime.now().strftime("%d/%m/%Y %H:%M") }}</p>
+    </div>
+    
+    <div class="dashboard-cards">
+        <div class="card">
+            <div class="card-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="card-info">
+                <h3>Total de Alunos</h3>
+                <div class="card-value">{{ estatisticas.total_alunos }}</div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-icon">
+                <i class="fas fa-chalkboard-user"></i>
+            </div>
+            <div class="card-info">
+                <h3>Total de Professores</h3>
+                <div class="card-value">{{ estatisticas.total_professores }}</div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-icon">
+                <i class="fas fa-school"></i>
+            </div>
+            <div class="card-info">
+                <h3>Total de Turmas</h3>
+                <div class="card-value">{{ estatisticas.total_turmas }}</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="table-container">
+        <h3>Lista de Alunos</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>CPF</th>
+                    <th>Turma</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for aluno in alunos %}
+                <tr>
+                    <td>{{ aluno.nome }}</td>
+                    <td>{{ aluno.cpf }}</td>
+                    <td>{{ aluno.turma_id or 'Não matriculado' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block titulo %}Usuários do Sistema{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-12">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Usuários do Sistema</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElshadaiSys</span>
+            <span class="mx-2">/</span>
+            <span>Configurações</span>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">Usuários</span>
+        </nav>
+    </div>
+    <button onclick="abrirModalNovoUsuario()" class="bg-primary text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+        <span class="material-symbols-outlined">add</span>
+        Novo Usuário
+    </button>
+</header>
+
+<!-- Lista de Usuários -->
+<div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-surface-container-low/50">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-bold uppercase text-outline">ID</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold uppercase text-outline">Nome</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold uppercase text-outline">E-mail</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold uppercase text-outline">Perfil</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold uppercase text-outline">Status</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold uppercase text-outline">Último Acesso</th>
+                    <th class="px-6 py-4 text-center text-xs font-bold uppercase text-outline">Ações</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-surface-container">
+                {% for usuario in usuarios %}
+                <tr class="hover:bg-surface-container-low">
+                    <td class="px-6 py-4 text-sm">{{ usuario.id }}</td>
+                    <td class="px-6 py-4 font-medium">{{ usuario.nome }}</td>
+                    <td class="px-6 py-4 text-sm">{{ usuario.email }}</td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex px-2 py-1 rounded-full text-xs font-bold 
+                            {% if usuario.perfil == 'admin' %}bg-purple-100 text-purple-700
+                            {% else %}bg-blue-100 text-blue-700{% endif %}">
+                            {{ usuario.perfil|capitalize }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex px-2 py-1 rounded-full text-xs font-bold 
+                            {% if usuario.ativo %}bg-green-100 text-green-700
+                            {% else %}bg-red-100 text-red-700{% endif %}">
+                            {% if usuario.ativo %}Ativo{% else %}Inativo{% endif %}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-sm">{{ usuario.ultimo_acesso|br_data if usuario.ultimo_acesso else '-' }}</td>
+                    <td class="px-6 py-4 text-center">
+                        <div class="flex justify-center gap-2">
+                            <button onclick="editarUsuario({{ usuario.id }})" class="p-2 rounded-lg hover:bg-primary-fixed text-primary transition-colors">
+                                <span class="material-symbols-outlined text-sm">edit</span>
+                            </button>
+                            <button onclick="resetarSenha({{ usuario.id }}, '{{ usuario.nome }}')" class="p-2 rounded-lg hover:bg-primary-fixed text-primary transition-colors">
+                                <span class="material-symbols-outlined text-sm">lock_reset</span>
+                            </button>
+                            <button onclick="toggleStatus({{ usuario.id }}, '{{ usuario.nome }}', {{ usuario.ativo }})" 
+                                    class="p-2 rounded-lg hover:bg-{% if usuario.ativo %}error{% else %}success{% endif %}-container text-{% if usuario.ativo %}error{% else %}success{% endif %} transition-colors">
+                                <span class="material-symbols-outlined text-sm">
+                                    {% if usuario.ativo %}block{% else %}check_circle{% endif %}
+                                </span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Novo Usuário -->
+<div id="modalNovoUsuario" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b flex justify-between items-center">
+            <h3 class="font-headline text-xl font-bold">Novo Usuário</h3>
+            <button onclick="fecharModal('modalNovoUsuario')" class="text-gray-500 hover:text-gray-700">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <form method="POST" action="{{ url_for('criar_usuario') }}" class="p-6 space-y-4">
+            <div>
+                <label class="block text-sm font-medium mb-1">Nome *</label>
+                <input type="text" name="nome" required class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-primary">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">E-mail *</label>
+                <input type="email" name="email" required class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-primary">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Perfil</label>
+                <select name="perfil" class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-primary">
+                    <option value="padrao">Padrão</option>
+                    <option value="admin">Administrador</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Senha *</label>
+                <input type="password" name="senha" required class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-primary">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Confirmar Senha *</label>
+                <input type="password" name="confirmar_senha" required class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-primary">
+            </div>
+            <div class="flex justify-end gap-3 pt-4">
+                <button type="button" onclick="fecharModal('modalNovoUsuario')" class="px-4 py-2 border rounded-lg">Cancelar</button>
+                <button type="submit" class="px-4 py-2 bg-primary text-white rounded-lg">Criar Usuário</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Editar Usuário -->
+<div id="modalEditarUsuario" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl max-w-md w-full">
+        <div class="p-6 border-b flex justify-between items-center">
+            <h3 class="font-headline text-xl font-bold">Editar Usuário</h3>
+            <button onclick="fecharModal('modalEditarUsuario')" class="text-gray-500 hover:text-gray-700">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <form method="POST" action="{{ url_for('editar_usuario') }}" class="p-6 space-y-4">
+            <input type="hidden" name="usuario_id" id="edit_usuario_id">
+            <div>
+                <label class="block text-sm font-medium mb-1">Nome *</label>
+                <input type="text" name="nome" id="edit_nome" required class="w-full px-4 py-2 rounded-lg border">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">E-mail *</label>
+                <input type="email" name="email" id="edit_email" required class="w-full px-4 py-2 rounded-lg border">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Perfil</label>
+                <select name="perfil" id="edit_perfil" class="w-full px-4 py-2 rounded-lg border">
+                    <option value="padrao">Padrão</option>
+                    <option value="admin">Administrador</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Status</label>
+                <select name="ativo" id="edit_ativo" class="w-full px-4 py-2 rounded-lg border">
+                    <option value="1">Ativo</option>
+                    <option value="0">Inativo</option>
+                </select>
+            </div>
+            <div class="flex justify-end gap-3 pt-4">
+                <button type="button" onclick="fecharModal('modalEditarUsuario')" class="px-4 py-2 border rounded-lg">Cancelar</button>
+                <button type="submit" class="px-4 py-2 bg-primary text-white rounded-lg">Salvar Alterações</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Resetar Senha -->
+<div id="modalResetSenha" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl max-w-md w-full">
+        <div class="p-6 border-b flex justify-between items-center">
+            <h3 class="font-headline text-xl font-bold">Resetar Senha</h3>
+            <button onclick="fecharModal('modalResetSenha')" class="text-gray-500 hover:text-gray-700">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <form method="POST" action="{{ url_for('resetar_senha') }}" class="p-6 space-y-4">
+            <input type="hidden" name="usuario_id" id="reset_usuario_id">
+            <p>Resetar senha do usuário: <strong id="reset_usuario_nome"></strong></p>
+            <div>
+                <label class="block text-sm font-medium mb-1">Nova Senha *</label>
+                <input type="password" name="nova_senha" required class="w-full px-4 py-2 rounded-lg border">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Confirmar Nova Senha *</label>
+                <input type="password" name="confirmar_senha" required class="w-full px-4 py-2 rounded-lg border">
+            </div>
+            <div class="flex justify-end gap-3 pt-4">
+                <button type="button" onclick="fecharModal('modalResetSenha')" class="px-4 py-2 border rounded-lg">Cancelar</button>
+                <button type="submit" class="px-4 py-2 bg-primary text-white rounded-lg">Resetar Senha</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function abrirModalNovoUsuario() {
+    document.getElementById('modalNovoUsuario').classList.remove('hidden');
+    document.getElementById('modalNovoUsuario').classList.add('flex');
+}
+
+function fecharModal(modalId) {
+    document.getElementById(modalId).classList.add('hidden');
+    document.getElementById(modalId).classList.remove('flex');
+}
+
+function editarUsuario(id) {
+    fetch(`/api/usuario/${id}`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('edit_usuario_id').value = data.id;
+            document.getElementById('edit_nome').value = data.nome;
+            document.getElementById('edit_email').value = data.email;
+            document.getElementById('edit_perfil').value = data.perfil;
+            document.getElementById('edit_ativo').value = data.ativo;
+            document.getElementById('modalEditarUsuario').classList.remove('hidden');
+            document.getElementById('modalEditarUsuario').classList.add('flex');
+        });
+}
+
+function resetarSenha(id, nome) {
+    document.getElementById('reset_usuario_id').value = id;
+    document.getElementById('reset_usuario_nome').textContent = nome;
+    document.getElementById('modalResetSenha').classList.remove('hidden');
+    document.getElementById('modalResetSenha').classList.add('flex');
+}
+
+function toggleStatus(id, nome, ativo) {
+    const acao = ativo ? 'inativar' : 'ativar';
+    if (confirm(`Deseja ${acao} o usuário ${nome}?`)) {
+        window.location.href = `/usuarios/toggle-status/${id}`;
+    }
+}
+</script>
+{% endblock %}

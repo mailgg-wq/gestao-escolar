@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+
+{% block titulo %}Dashboard - ElshadaiSys{% endblock %}
+
+{% block styles %}
+<style>
+    .calendar-day {
+        transition: all 0.2s;
+    }
+    .calendar-day:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .feriado-tooltip {
+        position: relative;
+        cursor: help;
+    }
+    .feriado-tooltip:hover::after {
+        content: attr(data-feriado);
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1f2937;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 10px;
+        white-space: nowrap;
+        z-index: 10;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<header class="mb-8">
+    <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Dashboard</h1>
+    <p class="text-outline">Bem-vindo ao ElshadaiSys - Sistema de Gestão Escolar</p>
+</header>
+
+<!-- Grid Principal -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Coluna Esquerda - Cards e Estatísticas -->
+    <div class="lg:col-span-2 space-y-8">
+        <!-- Cards de Estatísticas -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-5 text-white">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs opacity-80 uppercase tracking-wider">Alunos</p>
+                        <p class="text-3xl font-bold mt-1">{{ estatisticas.total_alunos }}</p>
+                    </div>
+                    <span class="material-symbols-outlined text-3xl opacity-80">groups</span>
+                </div>
+            </div>
+            <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-5 text-white">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs opacity-80 uppercase tracking-wider">Professores</p>
+                        <p class="text-3xl font-bold mt-1">{{ estatisticas.total_professores }}</p>
+                    </div>
+                    <span class="material-symbols-outlined text-3xl opacity-80">school</span>
+                </div>
+            </div>
+            <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-5 text-white">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs opacity-80 uppercase tracking-wider">Turmas</p>
+                        <p class="text-3xl font-bold mt-1">{{ estatisticas.total_turmas }}</p>
+                    </div>
+                    <span class="material-symbols-outlined text-3xl opacity-80">class</span>
+                </div>
+            </div>
+            <div class="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-5 text-white">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs opacity-80 uppercase tracking-wider">Mensalidades</p>
+                        <p class="text-3xl font-bold mt-1">{{ estatisticas.mensalidades_pendentes }}</p>
+                    </div>
+                    <span class="material-symbols-outlined text-3xl opacity-80">receipt</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Gráfico de Mensalidades -->
+        <div class="bg-surface-container-lowest rounded-xl editorial-shadow p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-headline font-bold text-on-surface">Resumo Financeiro</h3>
+                <select id="anoFinanceiro" class="text-sm border-none bg-surface-container-low rounded-lg px-3 py-1">
+                    <option value="2025">2025</option>
+                    <option value="2026">2026</option>
+                    <option value="2027">2027</option>
+                </select>
+            </div>
+            <canvas id="financeChart" height="200"></canvas>
+        </div>
+        
+        <!-- Últimas Atividades -->
+        <div class="bg-surface-container-lowest rounded-xl editorial-shadow p-6">
+            <h3 class="font-headline font-bold text-on-surface mb-4">Últimas Atividades</h3>
+            <div class="space-y-3">
+                <div class="flex items-center gap-3 p-3 bg-surface-container-low rounded-lg">
+                    <span class="material-symbols-outlined text-primary">person_add</span>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium">Novo aluno cadastrado</p>
+                        <p class="text-xs text-outline">Ana Paula Silva - 6º Ano A</p>
+                    </div>
+                    <span class="text-xs text-outline">Hoje, 10:30</span>
+                </div>
+                <div class="flex items-center gap-3 p-3 bg-surface-container-low rounded-lg">
+                    <span class="material-symbols-outlined text-success">payments</span>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium">Pagamento registrado</p>
+                        <p class="text-xs text-outline">Mensalidade - Maria Santos</p>
+                    </div>
+                    <span class="text-xs text-outline">Ontem, 15:20</span>
+                </div>
+                <div class="flex items-center gap-3 p-3 bg-surface-container-low rounded-lg">
+                    <span class="material-symbols-outlined text-warning">event</span>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium">Feriado cadastrado</p>
+                        <p class="text-xs text-outline">Carnaval - 04/03/2025</p>
+                    </div>
+                    <span class="text-xs text-outline">Ontem, 09:15</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Coluna Direita - Calendário Escolar -->
+    <div class="space-y-8">
+        <!-- Calendário do Mês -->
+        <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+            <div class="bg-primary p-4 text-white">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-headline font-bold text-lg">Calendário Escolar {{ ano_atual }}</h3>
+                    <div class="flex gap-2">
+                        <button id="mesAnterior" class="p-1 hover:bg-white/20 rounded-full transition-all">
+                            <span class="material-symbols-outlined">chevron_left</span>
+                        </button>
+                        <span id="mesAtual" class="font-medium">{{ nome_mes }} {{ ano_atual }}</span>
+                        <button id="mesProximo" class="p-1 hover:bg-white/20 rounded-full transition-all">
+                            <span class="material-symbols-outlined">chevron_right</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dias da Semana -->
+            <div class="grid grid-cols-7 gap-1 p-4 bg-surface-container-low border-b">
+                <div class="text-center text-xs font-bold text-outline">D</div>
+                <div class="text-center text-xs font-bold text-outline">S</div>
+                <div class="text-center text-xs font-bold text-outline">T</div>
+                <div class="text-center text-xs font-bold text-outline">Q</div>
+                <div class="text-center text-xs font-bold text-outline">Q</div>
+                <div class="text-center text-xs font-bold text-outline">S</div>
+                <div class="text-center text-xs font-bold text-outline">S</div>
+            </div>
+            
+            <!-- Dias do Mês -->
+            <div id="calendarioGrid" class="grid grid-cols-7 gap-1 p-4">
+                {% for dia in calendario_dias %}
+                <div class="calendar-day aspect-square p-1 rounded-lg text-center text-sm 
+                    {% if dia.tipo == 'feriado' %}bg-red-50 text-red-600 feriado-tooltip{% 
+                    elif dia.tipo == 'recesso' %}bg-orange-50 text-orange-600{% 
+                    elif dia.tipo == 'evento' %}bg-purple-50 text-purple-600{% 
+                    elif dia.dia == dia_atual and dia.mes == mes_atual %}bg-primary text-white{% 
+                    else %}bg-surface-container-low hover:bg-primary-fixed{% endif %}"
+                    {% if dia.feriado_nome %}data-feriado="{{ dia.feriado_nome }}"{% endif %}>
+                    {% if dia.dia %}
+                        <span class="block text-center font-medium">{{ dia.dia }}</span>
+                        {% if dia.tipo == 'feriado' %}
+                            <span class="text-[8px] block truncate">✧</span>
+                        {% elif dia.tipo == 'recesso' %}
+                            <span class="text-[8px] block truncate">⛱️</span>
+                        {% elif dia.tipo == 'evento' %}
+                            <span class="text-[8px] block truncate">📅</span>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Legenda -->
+            <div class="p-4 bg-surface-container-low border-t flex flex-wrap gap-3 text-xs">
+                <div class="flex items-center gap-1"><div class="w-3 h-3 rounded-full bg-green-500"></div><span>Letivo</span></div>
+                <div class="flex items-center gap-1"><div class="w-3 h-3 rounded-full bg-red-500"></div><span>Feriado</span></div>
+                <div class="flex items-center gap-1"><div class="w-3 h-3 rounded-full bg-orange-500"></div><span>Recesso</span></div>
+                <div class="flex items-center gap-1"><div class="w-3 h-3 rounded-full bg-purple-500"></div><span>Evento</span></div>
+            </div>
+        </div>
+        
+        <!-- Resumo do Mês -->
+        <div class="bg-surface-container-lowest rounded-xl editorial-shadow p-6">
+            <h3 class="font-headline font-bold text-on-surface mb-4">Resumo {{ nome_mes }}/{{ ano_atual }}</h3>
+            <div class="space-y-3">
+                <div class="flex justify-between items-center pb-2 border-b">
+                    <span class="text-outline">📚 Dias Letivos</span>
+                    <span class="font-bold text-green-600">{{ resumo_mes.dias_letivos }}</span>
+                </div>
+                <div class="flex justify-between items-center pb-2 border-b">
+                    <span class="text-outline">🎉 Feriados</span>
+                    <span class="font-bold text-red-600">{{ resumo_mes.feriados }}</span>
+                </div>
+                <div class="flex justify-between items-center pb-2 border-b">
+                    <span class="text-outline">⛱️ Recessos</span>
+                    <span class="font-bold text-orange-600">{{ resumo_mes.recessos }}</span>
+                </div>
+                <div class="flex justify-between items-center pb-2 border-b">
+                    <span class="text-outline">📅 Eventos</span>
+                    <span class="font-bold text-purple-600">{{ resumo_mes.eventos }}</span>
+                </div>
+                <div class="flex justify-between items-center pt-2">
+                    <span class="font-bold">Total de Dias</span>
+                    <span class="font-bold">{{ resumo_mes.total_dias }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Próximos Eventos -->
+        <div class="bg-surface-container-lowest rounded-xl editorial-shadow p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-headline font-bold text-on-surface">Próximos Eventos</h3>
+                <a href="{{ url_for('calendario_escolar') }}" class="text-primary text-sm hover:underline">Ver todos</a>
+            </div>
+            <div class="space-y-3">
+                {% for evento in proximos_eventos %}
+                <div class="flex items-start gap-3 p-2 hover:bg-surface-container-low rounded-lg transition-all">
+                    <div class="w-12 text-center">
+                        <div class="text-xs text-outline">{{ evento.data|datetimeformat('%b') }}</div>
+                        <div class="text-xl font-bold">{{ evento.data|datetimeformat('%d') }}</div>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium">{{ evento.nome }}</p>
+                        <p class="text-xs text-outline">{{ evento.tipo }}</p>
+                    </div>
+                    <span class="material-symbols-outlined text-outline text-sm">chevron_right</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Gráfico Financeiro
+    const ctx = document.getElementById('financeChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+            datasets: [{
+                label: 'Receitas',
+                data: [8500, 9200, 8800, 9500, 9100, 8700, 8000, 8900, 9300, 9600, 9400, 9800],
+                backgroundColor: 'rgba(34, 197, 94, 0.5)',
+                borderColor: 'rgb(34, 197, 94)',
+                borderWidth: 1
+            }, {
+                label: 'Despesas',
+                data: [7200, 7800, 7500, 8200, 7900, 7600, 7100, 7700, 8100, 8400, 8200, 8600],
+                backgroundColor: 'rgba(239, 68, 68, 0.5)',
+                borderColor: 'rgb(239, 68, 68)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return 'R$ ' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+    // Navegação do Calendário
+    let currentMonth = {{ mes_atual }};
+    let currentYear = {{ ano_atual }};
+    
+    function atualizarCalendario() {
+        window.location.href = `/?mes=${currentMonth}&ano=${currentYear}`;
+    }
+    
+    document.getElementById('mesAnterior').addEventListener('click', () => {
+        if (currentMonth === 1) {
+            currentMonth = 12;
+            currentYear--;
+        } else {
+            currentMonth--;
+        }
+        atualizarCalendario();
+    });
+    
+    document.getElementById('mesProximo').addEventListener('click', () => {
+        if (currentMonth === 12) {
+            currentMonth = 1;
+            currentYear++;
+        } else {
+            currentMonth++;
+        }
+        atualizarCalendario();
+    });
+    
+    document.getElementById('anoFinanceiro').addEventListener('change', (e) => {
+        // Atualizar gráfico com novo ano
+        console.log('Ano selecionado:', e.target.value);
+    });
+</script>
+{% endblock %}

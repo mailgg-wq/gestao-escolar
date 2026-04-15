@@ -1,0 +1,60 @@
+{% extends "relatorios/base_relatorio.html" %}
+
+{% block content %}
+<div class="filters-info">
+    <strong>Período:</strong> Ano Letivo {{ ano }} | Status: {{ status|default('Todos') }}
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ total_previsto|br_moeda }}</div>
+        <div class="stat-label">Valor Previsto</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ total_recebido|br_moeda }}</div>
+        <div class="stat-label">Valor Recebido</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ total_pendente|br_moeda }}</div>
+        <div class="stat-label">Valor Pendente</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ inadimplencia }}%</div>
+        <div class="stat-label">Taxa de Inadimplência</div>
+    </div>
+</div>
+
+<h2>MENSALIDADES POR ALUNO</h2>
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Aluno</th>
+                <th>Mês/Ano</th>
+                <th>Vencimento</th>
+                <th>Valor</th>
+                <th>Status</th>
+                <th>Data Pagamento</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for mensalidade in mensalidades %}
+            <tr>
+                <td>{{ mensalidade.aluno_nome }}</td>
+                <td>{{ "%02d"|format(mensalidade.mes) }}/{{ mensalidade.ano }}</td>
+                <td>{{ mensalidade.data_vencimento|br_data if mensalidade.data_vencimento else '-' }}</td>
+                <td>{{ mensalidade.valor|br_moeda }}</td>
+                <td>
+                    {% if mensalidade.status == 'Pago' %}
+                        <span class="badge badge-success">Pago</span>
+                    {% else %}
+                        <span class="badge badge-danger">Pendente</span>
+                    {% endif %}
+                </td>
+                <td>{{ mensalidade.data_pagamento|br_data if mensalidade.data_pagamento else '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

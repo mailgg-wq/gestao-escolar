@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block titulo %}Gerar Mensalidades Anuais{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-12">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Gerar Mensalidades Anuais</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElshadaiSys</span>
+            <span class="mx-2">/</span>
+            <span>Mensalidades</span>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">Geração em Lote</span>
+        </nav>
+    </div>
+    <a href="{{ url_for('listar_mensalidades') }}" class="bg-surface-container-high text-on-surface-variant px-6 py-3 rounded-xl font-headline font-bold flex items-center gap-2 hover:bg-surface-container-highest transition-all">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Voltar
+    </a>
+</header>
+
+<form method="POST" action="{{ url_for('gerar_mensalidades_anuais') }}" class="space-y-8">
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+        <div class="p-8">
+            <!-- Seleção do Ano Letivo -->
+            <div class="mb-8">
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Ano Letivo *</label>
+                <select name="ano_letivo" required class="w-full md:w-64 px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                    <option value="">Selecione o ano</option>
+                    <option value="2025">2025</option>
+                    <option value="2026">2026</option>
+                    <option value="2027">2027</option>
+                    <option value="2028">2028</option>
+                </select>
+            </div>
+            
+            <!-- Seleção de Alunos -->
+            <div class="mb-8">
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Alunos *</label>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 bg-surface-container-low p-4 rounded-lg max-h-96 overflow-y-auto">
+                    <label class="flex items-center gap-2 p-2 hover:bg-surface-container-highest rounded-lg cursor-pointer">
+                        <input type="checkbox" id="selecionar_todos" class="w-4 h-4 text-primary">
+                        <span class="font-bold">Selecionar Todos</span>
+                    </label>
+                    {% for aluno in alunos %}
+                    <label class="flex items-center gap-2 p-2 hover:bg-surface-container-highest rounded-lg cursor-pointer">
+                        <input type="checkbox" name="alunos_ids" value="{{ aluno.id }}" class="aluno-checkbox w-4 h-4 text-primary">
+                        <div>
+                            <span class="text-sm font-medium">{{ aluno.nome }}</span>
+                            <span class="text-xs text-outline block">Turma: {{ aluno.turma_id or 'Não matriculado' }}</span>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Valor da Mensalidade -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Valor da Mensalidade *</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-outline">R$</span>
+                        <input type="number" name="valor_mensalidade" required step="0.01" value="500.00"
+                               class="w-full pl-10 pr-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Dia de Vencimento</label>
+                    <select name="dia_vencimento" class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                        <option value="10">Dia 10 de cada mês</option>
+                        <option value="15">Dia 15 de cada mês</option>
+                        <option value="20">Dia 20 de cada mês</option>
+                        <option value="25">Dia 25 de cada mês</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Resumo da Geração -->
+            <div class="p-4 bg-primary-fixed/10 rounded-lg">
+                <div class="flex items-start gap-2">
+                    <span class="material-symbols-outlined text-primary">info</span>
+                    <div class="text-sm">
+                        <p class="font-medium">Resumo da Geração:</p>
+                        <ul class="text-xs mt-1 space-y-1">
+                            <li>📅 Serão geradas <strong>12 mensalidades</strong> para cada aluno selecionado</li>
+                            <li>💰 Total por aluno: <strong id="totalPorAluno">R$ 6.000,00</strong></li>
+                            <li>👥 Total de alunos selecionados: <strong id="totalAlunos">0</strong></li>
+                            <li>💵 Valor total a ser gerado: <strong id="valorTotal">R$ 0,00</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="flex justify-end gap-4">
+        <a href="{{ url_for('listar_mensalidades') }}" class="px-8 py-3 rounded-xl border border-outline-variant font-bold hover:bg-surface-container-low">
+            Cancelar
+        </a>
+        <button type="submit" class="px-8 py-3 rounded-xl bg-gradient-to-br from-primary to-primary-container text-white font-bold flex items-center gap-2 editorial-shadow hover:scale-105 transition-all">
+            <span class="material-symbols-outlined">auto_awesome</span>
+            Gerar Mensalidades
+        </button>
+    </div>
+</form>
+
+<script>
+    const checkboxes = document.querySelectorAll('.aluno-checkbox');
+    const selecionarTodos = document.getElementById('selecionar_todos');
+    const totalAlunosSpan = document.getElementById('totalAlunos');
+    const valorTotalSpan = document.getElementById('valorTotal');
+    const valorMensalidade = document.querySelector('input[name="valor_mensalidade"]');
+    
+    function atualizarResumo() {
+        const selecionados = document.querySelectorAll('.aluno-checkbox:checked').length;
+        const valor = parseFloat(valorMensalidade.value) || 0;
+        const totalPorAluno = valor * 12;
+        const valorTotal = selecionados * totalPorAluno;
+        
+        totalAlunosSpan.textContent = selecionados;
+        document.getElementById('totalPorAluno').textContent = `R$ ${totalPorAluno.toFixed(2).replace('.', ',')}`;
+        valorTotalSpan.textContent = `R$ ${valorTotal.toFixed(2).replace('.', ',')}`;
+    }
+    
+    selecionarTodos.addEventListener('change', function() {
+        checkboxes.forEach(cb => cb.checked = this.checked);
+        atualizarResumo();
+    });
+    
+    checkboxes.forEach(cb => {
+        cb.addEventListener('change', atualizarResumo);
+    });
+    
+    valorMensalidade.addEventListener('input', atualizarResumo);
+    atualizarResumo();
+</script>
+{% endblock %}

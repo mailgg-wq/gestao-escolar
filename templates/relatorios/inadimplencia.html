@@ -1,0 +1,52 @@
+{% extends "relatorios/base_relatorio.html" %}
+
+{% block content %}
+<div class="filters-info">
+    <strong>Período:</strong> Ano Letivo {{ ano }} | Turma: {{ turma_nome|default('Todas') }}
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ total_debito|br_moeda }}</div>
+        <div class="stat-label">Total em Débito</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ alunos_inadimplentes|length }}</div>
+        <div class="stat-label">Alunos Inadimplentes</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ mensalidades_atrasadas|length }}</div>
+        <div class="stat-label">Mensalidades Atrasadas</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ ticket_medio|br_moeda }}</div>
+        <div class="stat-label">Ticket Médio</div>
+    </div>
+</div>
+
+<h2>ALUNOS INADIMPLENTES</h2>
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Aluno</th>
+                <th>Turma</th>
+                <th>Mensalidades Atrasadas</th>
+                <th>Valor em Débito</th>
+                <th>Último Pagamento</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in inadimplentes %}
+            <tr>
+                <td>{{ item.aluno.nome }}</td>
+                <td>{{ item.turma_nome or '-' }}</td>
+                <td>{{ item.meses_atraso }} meses</td>
+                <td class="text-right">{{ item.total_debito|br_moeda }}</td>
+                <td>{{ item.ultimo_pagamento|br_data if item.ultimo_pagamento else 'Nunca' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

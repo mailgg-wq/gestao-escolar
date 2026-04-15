@@ -1,0 +1,138 @@
+{% extends "relatorios/base_relatorio.html" %}
+
+{% block content %}
+<div class="filters-info">
+    <strong>Período:</strong> Todos os lançamentos
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ total_receitas|br_moeda }}</div>
+        <div class="stat-label">Total de Receitas</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ total_despesas|br_moeda }}</div>
+        <div class="stat-label">Total de Despesas</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ saldo|br_moeda }}</div>
+        <div class="stat-label">Saldo</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ total_lancamentos }}</div>
+        <div class="stat-label">Total de Lançamentos</div>
+    </div>
+</div>
+
+<h2>RECEITAS POR CONTA</h2>
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Conta</th>
+                <th class="text-right">Valor (R$)</th>
+                <th class="text-right">%</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for conta in resumo_receitas %}
+            <tr>
+                <td>{{ conta.codigo }}</td>
+                <td>{{ conta.nome }}</td>
+                <td class="text-right">{{ conta.total|br_moeda }}</td>
+                <td class="text-right">{{ "%.1f"|format(conta.percentual) }}%</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" style="text-align: center;">Nenhuma receita encontrada</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="2">TOTAL RECEITAS</th>
+                <th class="text-right">{{ total_receitas|br_moeda }}</th>
+                <th class="text-right">100%</th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<h2>DESPESAS POR CONTA</h2>
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Conta</th>
+                <th class="text-right">Valor (R$)</th>
+                <th class="text-right">%</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for conta in resumo_despesas %}
+            <tr>
+                <td>{{ conta.codigo }}</td>
+                <td>{{ conta.nome }}</td>
+                <td class="text-right">{{ conta.total|br_moeda }}</td>
+                <td class="text-right">{{ "%.1f"|format(conta.percentual) }}%</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" style="text-align: center;">Nenhuma despesa encontrada</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="2">TOTAL DESPESAS</th>
+                <th class="text-right">{{ total_despesas|br_moeda }}</th>
+                <th class="text-right">100%</th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<h2>DETALHAMENTO DOS LANÇAMENTOS</h2>
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Tipo</th>
+                <th>Conta</th>
+                <th>Descrição</th>
+                <th>Aluno</th>
+                <th class="text-right">Valor (R$)</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for lancamento in lancamentos %}
+            <tr>
+                <td>{{ lancamento.data|br_data if lancamento.data else '-' }}</td>
+                <td>
+                    <span class="badge {% if lancamento.tipo == 'Receita' %}badge-success{% else %}badge-danger{% endif %}">
+                        {{ lancamento.tipo }}
+                    </span>
+                </td>
+                <td>{{ lancamento.conta_codigo }} - {{ lancamento.conta_nome }}</td>
+                <td>{{ lancamento.descricao }}</td>
+                <td>{{ lancamento.aluno_nome or '-' }}</td>
+                <td class="text-right">{{ lancamento.valor|br_moeda }}</td>
+                <td>
+                    <span class="badge {% if lancamento.status == 'Pago' %}badge-success{% elif lancamento.status == 'Pendente' %}badge-warning{% else %}badge-danger{% endif %}">
+                        {{ lancamento.status }}
+                    </span>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" style="text-align: center;">Nenhum lançamento encontrado</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

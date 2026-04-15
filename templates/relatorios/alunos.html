@@ -1,0 +1,60 @@
+{% extends "relatorios/base_relatorio.html" %}
+
+{% block content %}
+<div class="filters-info">
+    <strong>Filtros aplicados:</strong> Todos os alunos
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ total_alunos }}</div>
+        <div class="stat-label">Total de Alunos</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ matriculados }}</div>
+        <div class="stat-label">Matriculados</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ nao_matriculados }}</div>
+        <div class="stat-label">Não Matriculados</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ total_turmas }}</div>
+        <div class="stat-label">Turmas</div>
+    </div>
+</div>
+
+<h2>LISTA DE ALUNOS</h2>
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Matrícula</th>
+                <th>Aluno</th>
+                <th>CPF</th>
+                <th>Turma</th>
+                <th>Ano Letivo</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for aluno in alunos %}
+            <tr>
+                <td>#{{ "%06d"|format(aluno.id) }}</td>
+                <td>{{ aluno.nome }}</td>
+                <td>{{ aluno.cpf }}</td>
+                <td>{{ aluno.turma_nome or '-' }}</td>
+                <td>{{ aluno.ano_letivo_matricula or '-' }}</td>
+                <td>
+                    {% if aluno.ativo %}
+                        <span class="badge badge-success">Ativo</span>
+                    {% else %}
+                        <span class="badge badge-danger">Inativo</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

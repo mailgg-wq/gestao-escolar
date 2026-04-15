@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block titulo %}Cadastrar Professor{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-12">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Novo Professor</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElshadaiSys</span><span class="mx-2">/</span>
+            <span>Professores</span><span class="mx-2">/</span>
+            <span class="text-primary font-bold">Cadastrar</span>
+        </nav>
+    </div>
+    <a href="{{ url_for('listar_professores') }}" class="bg-surface-container-high text-on-surface-variant px-6 py-3 rounded-xl font-headline font-bold flex items-center gap-2 hover:bg-surface-container-highest transition-all">
+        <span class="material-symbols-outlined">arrow_back</span>Voltar
+    </a>
+</header>
+
+<form method="POST" action="{{ url_for('cadastrar_professor') }}" enctype="multipart/form-data" class="space-y-8">
+
+    <!-- ==================== DADOS PESSOAIS ==================== -->
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+        <div class="px-8 py-5 bg-surface-container-low border-b border-surface-container">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-primary">badge</span>
+                <h2 class="font-headline text-xl font-bold text-on-surface">Dados Pessoais</h2>
+            </div>
+        </div>
+        <div class="p-8">
+            <div class="flex gap-6 items-start">
+                <!-- Foto compacta -->
+                <div class="flex-shrink-0 flex flex-col items-center gap-2">
+                    <div id="photoPreview" class="w-20 h-20 rounded-full bg-surface-container-high flex items-center justify-center overflow-hidden border-2 border-primary/20">
+                        <span class="material-symbols-outlined text-3xl text-outline">person</span>
+                    </div>
+                    <label for="foto" class="cursor-pointer flex items-center gap-1 text-xs font-bold text-primary hover:text-primary/70 transition-colors">
+                        <span class="material-symbols-outlined text-sm">photo_camera</span>Foto
+                    </label>
+                    <input type="file" id="foto" name="foto" accept="image/*" class="hidden" onchange="previewFoto(this)">
+                </div>
+
+                <!-- Campos em 3 colunas -->
+                <div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-1">Nome Completo *</label>
+                        <input type="text" name="nome" required
+                               class="w-full px-3 py-2.5 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all"
+                               placeholder="Nome completo do professor">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-1">Data de Nascimento</label>
+                        <input type="date" name="data_nascimento"
+                               class="w-full px-3 py-2.5 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-1">CPF *</label>
+                        <input type="text" id="cpf" name="cpf" required
+                               class="w-full px-3 py-2.5 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all"
+                               placeholder="000.000.000-00">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-1">RG</label>
+                        <input type="text" name="rg"
+                               class="w-full px-3 py-2.5 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all"
+                               placeholder="00.000.000-0">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-1">Telefone *</label>
+                        <input type="tel" id="telefone" name="telefone" required
+                               class="w-full px-3 py-2.5 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all"
+                               placeholder="(00) 00000-0000">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-1">E-mail *</label>
+                        <input type="email" name="email" required
+                               class="w-full px-3 py-2.5 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all"
+                               placeholder="professor@escola.com">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ENDEREÇO ==================== -->
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+        <div class="px-8 py-5 bg-surface-container-low border-b border-surface-container">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-primary">home</span>
+                <h2 class="font-headline text-xl font-bold text-on-surface">Endereço</h2>
+            </div>
+        </div>
+        <div class="p-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-2">
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-1">Logradouro</label>
+                <input type="text" name="endereco"
+                       class="w-full px-3 py-2.5 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all"
+                       placeholder="Rua, Avenida, etc.">
+            </div>
+            <div>
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-1">Número</label>
+                <input type="text" name="numero"
+                       class="w-full px-3 py-2.5 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all"
+                       placeholder="123">
+            </div>
+            <div>
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-1">Complemento</label>
+                <input type="text" name="complemento"
+                       class="w-full px-3 py-2.5 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all"
+                       placeholder="Apto, Sala, etc.">
+            </div>
+            <div>
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-1">Bairro</label>
+                <input type="text" name="bairro"
+                       class="w-full px-3 py-2.5 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all">
+            </div>
+            <div>
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-1">Cidade</label>
+                <input type="text" name="cidade"
+                       class="w-full px-3 py-2.5 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all">
+            </div>
+            <div>
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-1">CEP</label>
+                <input type="text" id="cep" name="cep"
+                       class="w-full px-3 py-2.5 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all"
+                       placeholder="00000-000">
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FORMAÇÃO ACADÊMICA ==================== -->
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+        <div class="px-8 py-5 bg-surface-container-low border-b border-surface-container">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-primary">school</span>
+                <h2 class="font-headline text-xl font-bold text-on-surface">Formação Acadêmica</h2>
+            </div>
+        </div>
+        <div class="p-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-1">Especialidade *</label>
+                <input type="text" name="especialidade" required
+                       class="w-full px-3 py-2.5 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all"
+                       placeholder="Ex: Matemática">
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-1">Formação</label>
+                <input type="text" name="formacao"
+                       class="w-full px-3 py-2.5 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all"
+                       placeholder="Ex: Licenciatura em Matemática">
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-1">Instituição</label>
+                <input type="text" name="instituicao"
+                       class="w-full px-3 py-2.5 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all"
+                       placeholder="Ex: USP, UNICAMP...">
+            </div>
+            <div>
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-1">Ano de Formação</label>
+                <input type="text" name="ano_formacao"
+                       class="w-full px-3 py-2.5 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all"
+                       placeholder="YYYY">
+            </div>
+            <div>
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-1">Salário *</label>
+                <input type="number" name="salario" step="0.01" required
+                       class="w-full px-3 py-2.5 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all"
+                       placeholder="0,00">
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DOCUMENTOS ==================== -->
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+        <div class="px-8 py-5 bg-surface-container-low border-b border-surface-container">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-primary">folder</span>
+                <h2 class="font-headline text-xl font-bold text-on-surface">Documentos</h2>
+            </div>
+        </div>
+        <div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% set docs = [
+                ('documento_rg', 'badge', 'RG'),
+                ('documento_cpf', 'credit_card', 'CPF'),
+                ('documento_diploma', 'school', 'Diploma / Certificado'),
+                ('documento_comprovante', 'home', 'Comprovante de Residência')
+            ] %}
+            {% for field, icon, label in docs %}
+            <div class="flex items-center gap-4 p-4 border border-outline-variant rounded-xl hover:border-primary transition-colors group">
+                <span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">{{ icon }}</span>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-bold text-on-surface">{{ label }}</p>
+                    <p class="text-xs text-outline" id="nome-{{ field }}">Nenhum arquivo selecionado</p>
+                </div>
+                <label for="{{ field }}" class="cursor-pointer flex-shrink-0 flex items-center gap-1 text-xs font-bold text-primary bg-primary-fixed px-3 py-1.5 rounded-lg hover:bg-primary-fixed-dim transition-colors">
+                    <span class="material-symbols-outlined text-sm">upload_file</span>Buscar
+                </label>
+                <input type="file" id="{{ field }}" name="{{ field }}" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                       class="hidden" onchange="mostrarNomeArquivo(this, 'nome-{{ field }}')">
+            </div>
+            {% endfor %}
+        </div>
+        <div class="px-8 pb-6">
+            <div class="flex items-center gap-2 p-3 bg-surface-container-low rounded-lg">
+                <span class="material-symbols-outlined text-outline text-sm">info</span>
+                <p class="text-xs text-outline">Arquivos salvos em <code class="bg-surface-container-high px-1 rounded">uploads/professores/[ID]/</code></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botões -->
+    <div class="flex justify-end gap-4">
+        <a href="{{ url_for('listar_professores') }}" class="px-8 py-3 rounded-xl border border-outline-variant text-on-surface-variant font-headline font-bold hover:bg-surface-container-low transition-all">
+            Cancelar
+        </a>
+        <button type="submit" class="px-8 py-3 rounded-xl bg-gradient-to-br from-primary to-primary-container text-white font-headline font-bold flex items-center gap-2 editorial-shadow hover:scale-105 transition-all">
+            <span class="material-symbols-outlined">save</span>Cadastrar Professor
+        </button>
+    </div>
+</form>
+
+<script>
+function aplicarMascaraCPF(input) {
+    input.addEventListener('input', function(e) {
+        let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+        v = v.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+        e.target.value = v;
+    });
+}
+document.getElementById('cpf') && aplicarMascaraCPF(document.getElementById('cpf'));
+
+document.getElementById('telefone')?.addEventListener('input', function(e) {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+    v = v.replace(/^(\d{2})(\d)/g, '($1) $2').replace(/(\d{5})(\d)/, '$1-$2');
+    e.target.value = v;
+});
+
+document.getElementById('cep')?.addEventListener('input', function(e) {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 8);
+    v = v.replace(/(\d{5})(\d)/, '$1-$2');
+    e.target.value = v;
+});
+
+function previewFoto(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            document.getElementById('photoPreview').innerHTML =
+                `<img src="${e.target.result}" class="w-full h-full object-cover">`;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function mostrarNomeArquivo(input, targetId) {
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    if (input.files && input.files[0]) {
+        el.textContent = input.files[0].name;
+        el.classList.add('text-primary');
+        el.classList.remove('text-outline');
+    }
+}
+</script>
+{% endblock %}

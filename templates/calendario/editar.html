@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-12">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">{{ titulo }}</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElshadaiSys</span>
+            <span class="mx-2">/</span>
+            <span>Calendário</span>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">{{ titulo }}</span>
+        </nav>
+    </div>
+    <a href="{{ url_for('calendario_escolar') }}" class="bg-surface-container-high text-on-surface-variant px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Voltar
+    </a>
+</header>
+
+<div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden max-w-2xl mx-auto">
+    <div class="p-8">
+        <form method="POST" id="eventoForm">
+            <div class="space-y-6">
+                <!-- Tipo de Evento -->
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Tipo de Evento *</label>
+                    <select name="tipo" id="tipo" required class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                        <option value="feriado" {% if evento and evento.tipo == 'feriado' %}selected{% endif %}>🎉 Feriado</option>
+                        <option value="recesso" {% if evento and evento.tipo == 'recesso' %}selected{% endif %}>⛱️ Recesso Escolar</option>
+                        <option value="evento" {% if evento and evento.tipo == 'evento' %}selected{% endif %}>📅 Evento Especial</option>
+                        <option value="reposicao" {% if evento and evento.tipo == 'reposicao' %}selected{% endif %}>📚 Dia de Reposição</option>
+                    </select>
+                </div>
+                
+                <!-- Tipo de Data: Única ou Intervalo -->
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Tipo de Data</label>
+                    <div class="flex gap-4">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="tipo_data" value="unica" id="dataUnica" checked class="w-4 h-4 text-primary">
+                            <span>Data Única</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="tipo_data" value="intervalo" id="dataIntervalo" class="w-4 h-4 text-primary">
+                            <span>Intervalo de Datas</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Campo para Data Única -->
+                <div id="campoDataUnica">
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Data *</label>
+                    <input type="date" name="data" value="{{ evento.data if evento and not evento.intervalo else '' }}"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                </div>
+                
+                <!-- Campos para Intervalo de Datas -->
+                <div id="campoDataIntervalo" style="display: none;">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Data Início *</label>
+                            <input type="date" name="data_inicio" id="data_inicio" 
+                                   value="{{ evento.data if evento and evento.intervalo else '' }}"
+                                   class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Data Fim *</label>
+                            <input type="date" name="data_fim" id="data_fim"
+                                   value="{{ evento.data_fim if evento and evento.intervalo else '' }}"
+                                   class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                        </div>
+                    </div>
+                    <p class="text-xs text-outline mt-2">
+                        📅 O evento será aplicado para todos os dias entre as datas (incluindo início e fim)
+                    </p>
+                </div>
+                
+                <!-- Nome do Evento -->
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Nome do Evento *</label>
+                    <input type="text" name="nome" required value="{{ evento.nome if evento else '' }}"
+                           placeholder="Ex: Carnaval, Reunião de Pais, Férias Escolares..."
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                </div>
+                
+                <!-- Descrição -->
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Descrição / Observação</label>
+                    <textarea name="descricao" rows="3"
+                              class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20"
+                              placeholder="Informações adicionais sobre este evento...">{{ evento.descricao if evento else '' }}</textarea>
+                </div>
+                
+                <!-- Evento Recorrente -->
+                <div class="flex items-center gap-3 p-4 bg-surface-container-low rounded-lg">
+                    <input type="checkbox" name="recorrente" id="recorrente" value="sim" 
+                           {% if evento and evento.recorrente %}checked{% endif %}
+                           class="w-4 h-4 text-primary">
+                    <label for="recorrente" class="text-sm">Evento recorrente (se repete todos os anos)</label>
+                </div>
+                
+                <!-- Informações sobre impacto -->
+                <div class="p-4 bg-yellow-50 rounded-lg">
+                    <div class="flex items-start gap-2">
+                        <span class="material-symbols-outlined text-yellow-600 text-sm">info</span>
+                        <div class="text-xs text-yellow-800">
+                            <p class="font-medium">Impacto no calendário:</p>
+                            <ul class="mt-1 list-disc list-inside">
+                                <li>Feriados e recessos não contam como dias letivos</li>
+                                <li>Eventos podem ser marcados como dias normais</li>
+                                <li>Dias de reposição contam como letivos normalmente</li>
+                                <li>Recessos em intervalo criam múltiplos dias de folga</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex justify-end gap-4 mt-8">
+                <a href="{{ url_for('calendario_escolar') }}" class="px-6 py-3 rounded-xl border border-outline-variant font-bold">Cancelar</a>
+                <button type="submit" class="px-6 py-3 rounded-xl bg-primary text-white font-bold flex items-center gap-2">
+                    <span class="material-symbols-outlined">save</span>
+                    Salvar Evento
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const dataUnica = document.getElementById('dataUnica');
+    const dataIntervalo = document.getElementById('dataIntervalo');
+    const campoDataUnica = document.getElementById('campoDataUnica');
+    const campoDataIntervalo = document.getElementById('campoDataIntervalo');
+    const tipoSelect = document.getElementById('tipo');
+    
+    function toggleDataFields() {
+        if (dataUnica.checked) {
+            campoDataUnica.style.display = 'block';
+            campoDataIntervalo.style.display = 'none';
+            document.querySelector('input[name="data"]').required = true;
+            document.querySelector('input[name="data_inicio"]').required = false;
+            document.querySelector('input[name="data_fim"]').required = false;
+        } else {
+            campoDataUnica.style.display = 'none';
+            campoDataIntervalo.style.display = 'block';
+            document.querySelector('input[name="data"]').required = false;
+            document.querySelector('input[name="data_inicio"]').required = true;
+            document.querySelector('input[name="data_fim"]').required = true;
+        }
+    }
+    
+    dataUnica.addEventListener('change', toggleDataFields);
+    dataIntervalo.addEventListener('change', toggleDataFields);
+    
+    // Validar datas do intervalo
+    document.getElementById('eventoForm').addEventListener('submit', function(e) {
+        if (dataIntervalo.checked) {
+            const inicio = document.getElementById('data_inicio').value;
+            const fim = document.getElementById('data_fim').value;
+            
+            if (inicio && fim && inicio > fim) {
+                e.preventDefault();
+                alert('A data de início não pode ser maior que a data de fim!');
+                return false;
+            }
+        }
+    });
+    
+    // Se for um intervalo, marcar o radio correspondente
+    {% if evento and evento.intervalo %}
+        document.getElementById('dataIntervalo').checked = true;
+        toggleDataFields();
+    {% endif %}
+    
+    // Alterar placeholder conforme tipo
+    tipoSelect.addEventListener('change', function() {
+        const nomeInput = document.querySelector('input[name="nome"]');
+        const tipo = this.value;
+        
+        const placeholders = {
+            'feriado': 'Ex: Carnaval, Tiradentes, Natal...',
+            'recesso': 'Ex: Férias Escolares, Recesso de Julho...',
+            'evento': 'Ex: Dia da Família, Festa Junina, Show de Talentos...',
+            'reposicao': 'Ex: Reposição de Aulas - Sábado Letivo...'
+        };
+        
+        nomeInput.placeholder = placeholders[tipo] || 'Nome do evento...';
+    });
+    
+    // Trigger inicial
+    toggleDataFields();
+</script>
+{% endblock %}

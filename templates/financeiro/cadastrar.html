@@ -1,0 +1,531 @@
+{% extends "base.html" %}
+{% block titulo %}Novo Lançamento Financeiro{% endblock %}
+
+{% block styles %}
+<style>
+    .pasta-tab {
+        position: relative;
+        padding: 0.75rem 1.75rem;
+        border-radius: 0.75rem 0.75rem 0 0;
+        margin-right: -1px;
+        cursor: pointer;
+        transition: all 0.2s;
+        clip-path: polygon(6% 0%, 94% 0%, 100% 100%, 0% 100%);
+        font-family: 'Manrope', sans-serif;
+        font-weight: 700;
+        font-size: 0.8rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        z-index: 10;
+    }
+    .pasta-tab-receita-ativa  { background:#86cc8e; color:white; z-index:20; padding-bottom:0.9rem; margin-bottom:-1px; }
+    .pasta-tab-despesa-ativa  { background:#b15b5b; color:white; z-index:20; padding-bottom:0.9rem; margin-bottom:-1px; }
+    .pasta-tab-inativa        { background:#edeeef; color:#737785; }
+    .pasta-tab-inativa:hover  { background:#e7e8e9; color:#424654; }
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-8 no-print">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Novo Lançamento</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElShadaiSys</span><span class="mx-2">/</span>
+            <a href="{{ url_for('dashboard_financeiro') }}" class="hover:text-primary">Financeiro</a>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">Cadastrar</span>
+        </nav>
+    </div>
+    <a href="{{ url_for('dashboard_financeiro') }}"
+       class="bg-surface-container-high text-on-surface-variant px-6 py-3 rounded-xl font-headline font-bold flex items-center gap-2 hover:bg-surface-container-highest transition-all">
+        <span class="material-symbols-outlined">arrow_back</span>Voltar
+    </a>
+</header>
+
+<!-- ABAS -->
+<div class="flex items-end pl-2 mb-0">
+    <button type="button" onclick="trocarTipo('Receita')" id="tab-receita"
+            class="pasta-tab pasta-tab-receita-ativa">
+        <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1">trending_up</span>
+        Receita
+    </button>
+    <button type="button" onclick="trocarTipo('Despesa')" id="tab-despesa"
+            class="pasta-tab pasta-tab-inativa">
+        <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1">trending_down</span>
+        Despesa
+    </button>
+</div>
+
+<form method="POST" action="{{ url_for('cadastrar_lancamento') }}" enctype="multipart/form-data" id="form-lancamento">
+<input type="hidden" name="tipo" id="tipo" value="Receita">
+<input type="hidden" name="mensalidade_id" id="mensalidade_id" value="">
+
+<div class="bg-surface-container-lowest rounded-xl rounded-tl-none editorial-shadow overflow-hidden border-t-4"
+     id="card-form" style="border-top-color:#1b6d24">
+
+    <!-- ── BLOCO 1 — INFORMAÇÕES PRINCIPAIS ── -->
+    <div class="p-8 border-b border-surface-container">
+        <div class="flex items-center gap-3 mb-6">
+            <span class="material-symbols-outlined text-primary">info</span>
+            <h2 class="font-headline text-lg font-bold text-on-surface">Informações Principais</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div>
+                <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Data *</label>
+                <input type="date" name="data" required
+                       value="{{ datetime.now().strftime('%Y-%m-%d') }}"
+                       class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Conta *</label>
+                <select name="conta_id" id="conta_id" required
+                        class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    <option value="">Selecione</option>
+                    {% for conta in plano_contas %}
+                    <option value="{{ conta['id'] }}" data-tipo="{{ conta['tipo'] }}">
+                        {{ conta['codigo'] }} — {{ conta['nome'] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Status *</label>
+                <select name="status" id="status" required onchange="mudarStatus()"
+                        class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    <option value="Pendente">⏳ Pendente</option>
+                    <option value="Pago">✅ Pago</option>
+                    <option value="Vencido">🔴 Vencido</option>
+                    <option value="Cancelado">❌ Cancelado</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Forma de Pagamento</label>
+                <select name="forma_pagamento"
+                        class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    <option value="">Selecione</option>
+                    {% for fp in ['Dinheiro','PIX','Cartão','Boleto','Transferência'] %}
+                    <option value="{{ fp }}">{{ fp }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── BLOCO 2 — RELACIONAMENTO ── -->
+    <div class="p-8 border-b border-surface-container">
+        <div class="flex items-center gap-3 mb-6">
+            <span class="material-symbols-outlined text-primary">link</span>
+            <h2 class="font-headline text-lg font-bold text-on-surface">Relacionamento</h2>
+        </div>
+
+        <!-- ======= RECEITA ======= -->
+        <div id="bloco-receita">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Aluno -->
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Aluno</label>
+                    <select name="aluno_id" id="sel-aluno" onchange="carregarMensalidades()"
+                            class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                        <option value="">Nenhum / Avulso</option>
+                        {% for aluno in alunos %}
+                        <option value="{{ aluno.id }}"
+                            {% if aluno_id_pre and aluno.id|string == aluno_id_pre %}selected{% endif %}>
+                            {{ aluno.nome }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Mensalidade vinculada (aparece ao selecionar aluno) -->
+                <div id="campo-mensalidade" class="hidden">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">
+                        Mensalidade em aberto
+                        <span class="text-yellow-600 ml-1" title="Evita pagamento duplicado">⚠</span>
+                    </label>
+                    <select id="sel-mensalidade" onchange="preencherDaMensalidade()"
+                            class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                        <option value="">Lançamento avulso</option>
+                    </select>
+                </div>
+
+                <!-- Descrição -->
+                <div id="col-descricao-receita" class="md:col-span-1">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Descrição *</label>
+                    <input type="text" name="descricao" id="descricao" required
+                           placeholder="Ex: Mensalidade Abril — João Silva"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                </div>
+            </div>
+
+            <!-- Aviso de mensalidade já paga -->
+            <div id="aviso-duplicado" class="hidden mt-4 p-3 rounded-lg bg-red-50 border border-red-200 flex items-center gap-2 text-sm text-red-700">
+                <span class="material-symbols-outlined text-red-500 text-base">warning</span>
+                Esta mensalidade já possui pagamento registrado. Verifique antes de continuar.
+            </div>
+        </div>
+
+        <!-- ======= DESPESA ======= -->
+        <div id="bloco-despesa" class="hidden">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                <!-- Tipo de beneficiário -->
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Beneficiário</label>
+                    <select id="sel-tipo-beneficiario" onchange="trocarBeneficiario()"
+                            class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                        <option value="">Selecione o tipo</option>
+                        <option value="fornecedor">Fornecedor / Empresa</option>
+                        <option value="professor">Professor / Funcionário</option>
+                    </select>
+                </div>
+
+                <!-- Fornecedor -->
+                <div id="campo-fornecedor" class="hidden">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">
+                        Fornecedor
+                        <a href="{{ url_for('cadastrar_fornecedor') }}" target="_blank"
+                           class="ml-2 text-primary hover:underline text-[9px] normal-case tracking-normal">+ Novo</a>
+                    </label>
+                    <select name="fornecedor_id" id="sel-fornecedor"
+                            class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                        <option value="">Selecione</option>
+                        {% for f in fornecedores %}
+                        <option value="{{ f.id }}" data-tipo="{{ f.tipo }}">
+                            {{ f.nome }}
+                            {% if f.documento %}· {{ f.documento }}{% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Professor -->
+                <div id="campo-professor" class="hidden">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Professor / Funcionário</label>
+                    <select name="professor_id" id="sel-professor"
+                            class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                        <option value="">Selecione</option>
+                        {% for prof in professores %}
+                        <option value="{{ prof.id }}"
+                            {% if professor_id_pre and prof.id|string == professor_id_pre %}selected{% endif %}>
+                            {{ prof.nome }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Descrição despesa -->
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Descrição *</label>
+                    <input type="text" name="descricao_despesa" id="descricao-despesa"
+                           placeholder="Ex: Pagamento fornecedor, Salário abril..."
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                </div>
+            </div>
+
+            <!-- Info do fornecedor selecionado -->
+            <div id="info-fornecedor" class="hidden mt-4 p-4 rounded-lg bg-blue-50 border border-blue-100">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-blue-500 mb-2">Dados do Fornecedor</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm text-blue-900" id="info-fornecedor-dados"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── BLOCO 3 — VALORES ── -->
+    <div class="p-8 border-b border-surface-container">
+        <div class="flex items-center gap-3 mb-6">
+            <span class="material-symbols-outlined text-primary">calculate</span>
+            <h2 class="font-headline text-lg font-bold text-on-surface">Valores</h2>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-6">
+            {% for label, field in [('Valor Original *','valor_original'),('Multa','multa'),('Juros','juros'),('Desconto','desconto')] %}
+            <div>
+                <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">{{ label }}</label>
+                <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-outline text-xs">R$</span>
+                    <input type="number" name="{{ field }}" id="{{ field }}"
+                           step="0.01" min="0"
+                           {% if field != 'valor_original' %}value="0"{% endif %}
+                           {% if field == 'valor_original' %}required placeholder="0,00"{% endif %}
+                           oninput="calcularTotal()"
+                           class="w-full pl-9 pr-3 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                </div>
+            </div>
+            {% endfor %}
+            <div>
+                <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Total</label>
+                <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-outline text-xs">R$</span>
+                    <input type="text" id="display-total" readonly placeholder="0,00"
+                           class="w-full pl-9 pr-3 py-3 rounded-lg bg-surface-container border-none text-sm font-bold text-primary cursor-not-allowed">
+                    <input type="hidden" name="valor" id="valor-hidden" value="0">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── BLOCO 4 — DATAS E DOCUMENTO ── -->
+    <div class="p-8 border-b border-surface-container">
+        <div class="flex items-center gap-3 mb-6">
+            <span class="material-symbols-outlined text-primary">event</span>
+            <h2 class="font-headline text-lg font-bold text-on-surface">Datas e Documento</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div>
+                <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Vencimento</label>
+                <input type="date" name="data_vencimento" id="data_vencimento"
+                       class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+            </div>
+            <div id="div-data-pagamento" class="hidden">
+                <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Data de Pagamento</label>
+                <input type="date" name="data_pagamento" id="data_pagamento"
+                       class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Tipo de Documento</label>
+                <select name="tipo_documento"
+                        class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    <option value="">Selecione</option>
+                    {% for td in ['Nota Fiscal','Recibo','Contrato','Boleto','Outro'] %}
+                    <option value="{{ td }}">{{ td }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Nº Documento</label>
+                <input type="text" name="numero_documento" placeholder="NF-001, REC-002..."
+                       class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+            </div>
+        </div>
+    </div>
+
+    <!-- ── BLOCO 5 — INFORMAÇÕES ADICIONAIS ── -->
+    <div class="p-8">
+        <div class="flex items-center gap-3 mb-6">
+            <span class="material-symbols-outlined text-primary">more_horiz</span>
+            <h2 class="font-headline text-lg font-bold text-on-surface">Informações Adicionais</h2>
+        </div>
+        <div class="space-y-6">
+            <div>
+                <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Observação</label>
+                <textarea name="observacao" rows="3" placeholder="Informações adicionais..."
+                          class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm resize-none"></textarea>
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Documento Digital</label>
+                <div class="border-2 border-dashed border-outline-variant rounded-xl p-6 text-center hover:border-primary transition-colors cursor-pointer" id="uploadArea">
+                    <input type="file" name="documento" id="documento" accept=".pdf,.jpg,.jpeg,.png" class="hidden">
+                    <span class="material-symbols-outlined text-4xl text-outline mb-2">cloud_upload</span>
+                    <p class="text-sm text-outline mb-1">Clique para anexar o documento</p>
+                    <p class="text-xs text-outline">PDF, JPG, PNG — máx. 10MB</p>
+                </div>
+                <div id="nome-arquivo" class="text-xs text-green-600 mt-2 hidden"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- BOTÕES -->
+<div class="flex justify-end gap-4 mt-6 no-print">
+    <a href="{{ url_for('dashboard_financeiro') }}"
+       class="px-8 py-3 rounded-xl border border-outline-variant text-on-surface-variant font-headline font-bold hover:bg-surface-container-low transition-all flex items-center gap-2">
+        <span class="material-symbols-outlined">close</span>Cancelar
+    </a>
+    <button type="submit"
+            class="px-8 py-3 rounded-xl bg-gradient-to-br from-primary to-primary-container text-white font-headline font-bold flex items-center gap-2 editorial-shadow hover:scale-105 transition-all">
+        <span class="material-symbols-outlined">save</span>Salvar Lançamento
+    </button>
+</div>
+</form>
+
+<!-- ══════════════════ DADOS FORNECEDORES (JSON) ══════════════════ -->
+<script>
+const FORNECEDORES = {
+    {% for f in fornecedores %}
+    "{{ f.id }}": {
+        nome: "{{ f.nome }}",
+        tipo: "{{ f.tipo }}",
+        documento: "{{ f.documento or '' }}",
+        telefone: "{{ f.telefone or '' }}",
+        email: "{{ f.email or '' }}",
+        pix: "{{ f.pix or '' }}"
+    },
+    {% endfor %}
+};
+
+// ── TROCAR TIPO (RECEITA / DESPESA) ──
+function trocarTipo(tipo) {
+    document.getElementById('tipo').value = tipo;
+    const tabR = document.getElementById('tab-receita');
+    const tabD = document.getElementById('tab-despesa');
+    const card = document.getElementById('card-form');
+
+    const isReceita = tipo === 'Receita';
+    tabR.className = isReceita ? 'pasta-tab pasta-tab-receita-ativa' : 'pasta-tab pasta-tab-inativa';
+    tabD.className = isReceita ? 'pasta-tab pasta-tab-inativa'       : 'pasta-tab pasta-tab-despesa-ativa';
+    card.style.borderTopColor = isReceita ? '#1b6d24' : '#ba1a1a';
+
+    document.getElementById('bloco-receita').classList.toggle('hidden', !isReceita);
+    document.getElementById('bloco-despesa').classList.toggle('hidden',  isReceita);
+
+    // Gerencia required da descrição
+    document.getElementById('descricao').required         =  isReceita;
+    document.getElementById('descricao-despesa').required = !isReceita;
+
+    filtrarContas(tipo);
+}
+
+// ── FILTRAR CONTAS POR TIPO ──
+function filtrarContas(tipo) {
+    const sel = document.getElementById('conta_id');
+    let primeiro = true;
+    for (let opt of sel.options) {
+        if (!opt.value) continue;
+        const vis = opt.dataset.tipo === tipo;
+        opt.style.display = vis ? '' : 'none';
+        if (vis && primeiro) { sel.value = opt.value; primeiro = false; }
+    }
+    if (primeiro) sel.value = '';
+}
+
+// ── TROCAR BENEFICIÁRIO (FORNECEDOR / PROFESSOR) ──
+function trocarBeneficiario() {
+    const v = document.getElementById('sel-tipo-beneficiario').value;
+    document.getElementById('campo-fornecedor').classList.toggle('hidden', v !== 'fornecedor');
+    document.getElementById('campo-professor').classList.toggle('hidden',  v !== 'professor');
+    document.getElementById('info-fornecedor').classList.add('hidden');
+    if (v !== 'fornecedor') document.getElementById('sel-fornecedor').value = '';
+    if (v !== 'professor')  document.getElementById('sel-professor').value  = '';
+}
+
+// ── EXIBIR INFO DO FORNECEDOR ──
+document.getElementById('sel-fornecedor').addEventListener('change', function() {
+    const id = this.value;
+    const box = document.getElementById('info-fornecedor');
+    const dados = document.getElementById('info-fornecedor-dados');
+    if (!id || !FORNECEDORES[id]) { box.classList.add('hidden'); return; }
+    const f = FORNECEDORES[id];
+    dados.innerHTML = `
+        <div><span class="text-blue-400 text-[10px] uppercase font-bold">Tipo</span><br>${f.tipo === 'PJ' ? 'Pessoa Jurídica' : 'Pessoa Física'}</div>
+        <div><span class="text-blue-400 text-[10px] uppercase font-bold">CPF/CNPJ</span><br>${f.documento || '—'}</div>
+        <div><span class="text-blue-400 text-[10px] uppercase font-bold">Telefone</span><br>${f.telefone || '—'}</div>
+        <div><span class="text-blue-400 text-[10px] uppercase font-bold">PIX</span><br>${f.pix || '—'}</div>
+    `;
+    box.classList.remove('hidden');
+});
+
+// ── CARREGAR MENSALIDADES EM ABERTO DO ALUNO ──
+async function carregarMensalidades() {
+    const alunoId = document.getElementById('sel-aluno').value;
+    const campo   = document.getElementById('campo-mensalidade');
+    const sel     = document.getElementById('sel-mensalidade');
+    document.getElementById('aviso-duplicado').classList.add('hidden');
+    document.getElementById('mensalidade_id').value = '';
+
+    if (!alunoId) { campo.classList.add('hidden'); sel.innerHTML = '<option value="">Lançamento avulso</option>'; return; }
+
+    try {
+        const r = await fetch(`/api/aluno/${alunoId}/mensalidades-abertas`);
+        const lista = await r.json();
+        sel.innerHTML = '<option value="">Lançamento avulso</option>';
+        if (lista.length === 0) {
+            sel.innerHTML += '<option value="" disabled>— Nenhuma mensalidade em aberto —</option>';
+        } else {
+            const meses = ['','Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+            lista.forEach(m => {
+                sel.innerHTML += `<option value="${m.id}" data-valor="${m.valor}" data-venc="${m.data_vencimento || ''}" data-status="${m.status}">
+                    ${meses[m.mes]}/${m.ano} — R$ ${parseFloat(m.valor).toFixed(2).replace('.',',')} (${m.status})
+                </option>`;
+            });
+        }
+        campo.classList.remove('hidden');
+    } catch(e) { campo.classList.add('hidden'); }
+}
+
+// ── PREENCHER CAMPOS DA MENSALIDADE SELECIONADA ──
+function preencherDaMensalidade() {
+    const sel = document.getElementById('sel-mensalidade');
+    const opt = sel.options[sel.selectedIndex];
+    const aviso = document.getElementById('aviso-duplicado');
+    aviso.classList.add('hidden');
+
+    if (!sel.value) {
+        document.getElementById('mensalidade_id').value = '';
+        return;
+    }
+
+    document.getElementById('mensalidade_id').value = sel.value;
+
+    // Preenche valor
+    if (opt.dataset.valor) {
+        document.getElementById('valor_original').value = parseFloat(opt.dataset.valor).toFixed(2);
+        calcularTotal();
+    }
+    // Preenche vencimento
+    if (opt.dataset.venc) {
+        document.getElementById('data_vencimento').value = opt.dataset.venc;
+    }
+    // Preenche descrição
+    const alunoNome = document.getElementById('sel-aluno').options[document.getElementById('sel-aluno').selectedIndex].text;
+    const label = sel.options[sel.selectedIndex].text.split('—')[0].trim();
+    document.getElementById('descricao').value = `Mensalidade ${label} — ${alunoNome}`;
+
+    // Avisa se já está pago
+    if (opt.dataset.status === 'Pago') {
+        aviso.classList.remove('hidden');
+    }
+}
+
+// ── STATUS / DATA PAGAMENTO ──
+function mudarStatus() {
+    const status  = document.getElementById('status').value;
+    const div     = document.getElementById('div-data-pagamento');
+    const dataPag = document.getElementById('data_pagamento');
+    if (status === 'Pago') {
+        div.classList.remove('hidden');
+        if (!dataPag.value) dataPag.value = new Date().toISOString().split('T')[0];
+    } else {
+        div.classList.add('hidden');
+        dataPag.value = '';
+    }
+}
+
+// ── CALCULAR TOTAL ──
+function calcularTotal() {
+    const o = parseFloat(document.getElementById('valor_original').value) || 0;
+    const m = parseFloat(document.getElementById('multa').value)          || 0;
+    const j = parseFloat(document.getElementById('juros').value)          || 0;
+    const d = parseFloat(document.getElementById('desconto').value)       || 0;
+    const total = Math.max(0, o + m + j - d);
+    document.getElementById('display-total').value =
+        total.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+    document.getElementById('valor-hidden').value = total.toFixed(2);
+}
+
+// ── UPLOAD ──
+const uploadArea = document.getElementById('uploadArea');
+const fileInput  = document.getElementById('documento');
+const nomeArq    = document.getElementById('nome-arquivo');
+uploadArea.addEventListener('click', () => fileInput.click());
+uploadArea.addEventListener('dragover',  e => { e.preventDefault(); uploadArea.classList.add('border-primary'); });
+uploadArea.addEventListener('dragleave', ()  => uploadArea.classList.remove('border-primary'));
+uploadArea.addEventListener('drop', e => {
+    e.preventDefault(); uploadArea.classList.remove('border-primary');
+    if (e.dataTransfer.files[0]) { fileInput.files = e.dataTransfer.files; mostrarNome(e.dataTransfer.files[0].name); }
+});
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) mostrarNome(fileInput.files[0].name); });
+function mostrarNome(n) { nomeArq.textContent = '📎 ' + n; nomeArq.classList.remove('hidden'); }
+
+// ── INIT ──
+trocarTipo('Receita');
+mudarStatus();
+
+// Pré-seleciona aluno se veio por URL
+{% if aluno_id_pre %}
+document.getElementById('sel-aluno').value = '{{ aluno_id_pre }}';
+carregarMensalidades();
+{% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block titulo %}Nova Turma{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-12">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Nova Turma</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElshadaiSys</span>
+            <span class="mx-2">/</span>
+            <span>Turmas</span>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">Cadastrar</span>
+        </nav>
+    </div>
+    <a href="{{ url_for('listar_turmas') }}" class="bg-surface-container-high text-on-surface-variant px-6 py-3 rounded-xl font-headline font-bold flex items-center gap-2 hover:bg-surface-container-highest transition-all">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Voltar
+    </a>
+</header>
+
+<form method="POST" action="{{ url_for('cadastrar_turma') }}" class="space-y-8">
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+        <div class="p-8 space-y-6">
+            <!-- Nome e Série -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Nome da Turma *</label>
+                    <input type="text" name="nome" required placeholder="Ex: 6° Ano A" 
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Série *</label>
+                    <input type="text" name="serie" required placeholder="Ex: 6º Ano"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                </div>
+            </div>
+            
+            <!-- Turno e Professor -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Turno *</label>
+                    <select name="turno" required class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                        <option value="">Selecione o turno</option>
+                        <option value="Manhã">🌅 Manhã (07:00 - 12:00)</option>
+                        <option value="Tarde">☀️ Tarde (13:00 - 18:00)</option>
+                        <option value="Noite">🌙 Noite (19:00 - 22:30)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Professor Responsável *</label>
+                    <select name="professor_id" required class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                        <option value="">Selecione um professor</option>
+                        {% for professor in professores %}
+                        <option value="{{ professor.id }}">{{ professor.nome }} - {{ professor.especialidade }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Ano Letivo e Status -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Ano Letivo *</label>
+                    <select name="ano_letivo" required class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                        <option value="">Selecione o ano letivo</option>
+                        <option value="2025" {% if datetime.now().year == 2025 %}selected{% endif %}>2025</option>
+                        <option value="2026" {% if datetime.now().year == 2026 %}selected{% endif %}>2026</option>
+                        <option value="2027" {% if datetime.now().year == 2027 %}selected{% endif %}>2027</option>
+                        <option value="2028" {% if datetime.now().year == 2028 %}selected{% endif %}>2028</option>
+                    </select>
+                    <p class="text-xs text-outline mt-1">Ano letivo em que a turma estará ativa</p>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Status *</label>
+                    <select name="status" required class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                        <option value="ativo" selected>✅ Ativo</option>
+                        <option value="inativo">❌ Inativo</option>
+                    </select>
+                    <p class="text-xs text-outline mt-1">Turmas inativas não aparecem nas matrículas</p>
+                </div>
+            </div>
+            
+            <!-- Capacidade -->
+            <div>
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Capacidade Máxima *</label>
+                <input type="number" name="capacidade" required value="30" min="1" max="50"
+                       class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                <p class="text-xs text-outline mt-1">Número máximo de alunos que a turma pode comportar</p>
+            </div>
+            
+            <!-- Informações Adicionais -->
+            <div class="mt-6 p-4 bg-primary-fixed/10 rounded-lg">
+                <div class="flex items-start gap-2">
+                    <span class="material-symbols-outlined text-primary text-sm">info</span>
+                    <div class="text-sm text-on-surface-variant">
+                        <p class="font-medium">Informações importantes:</p>
+                        <ul class="text-xs mt-1 list-disc list-inside space-y-1">
+                            <li>Após criar a turma, você poderá matricular alunos</li>
+                            <li>O professor responsável pode ser alterado posteriormente</li>
+                            <li>A capacidade máxima pode ser ajustada conforme necessidade</li>
+                            <li>Turmas inativas não aparecem nas opções de matrícula</li>
+                            <li>O ano letivo define o período de vigência da turma</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="flex justify-end gap-4">
+        <a href="{{ url_for('listar_turmas') }}" class="px-8 py-3 rounded-xl border border-outline-variant text-on-surface-variant font-headline font-bold hover:bg-surface-container-low transition-all">
+            Cancelar
+        </a>
+        <button type="submit" class="px-8 py-3 rounded-xl bg-gradient-to-br from-primary to-primary-container text-white font-headline font-bold flex items-center gap-2 editorial-shadow hover:scale-105 transition-all">
+            <span class="material-symbols-outlined">save</span>
+            Criar Turma
+        </button>
+    </div>
+</form>
+{% endblock %}

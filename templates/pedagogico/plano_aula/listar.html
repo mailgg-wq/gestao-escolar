@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block titulo %}Planos de Aula Diários{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-12">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Planos de Aula Diários</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElshadaiSys</span>
+            <span class="mx-2">/</span>
+            <span>Pedagógico</span>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">Planos de Aula</span>
+        </nav>
+    </div>
+    <div class="flex gap-3">
+        <a href="{{ url_for('plano_aula_criar') }}" class="bg-primary text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined">add</span>
+            Novo Plano de Aula
+        </a>
+        <a href="{{ url_for('pedagogico_dashboard') }}" class="bg-surface-container-high text-on-surface-variant px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined">arrow_back</span>
+            Voltar
+        </a>
+    </div>
+</header>
+
+<!-- Filtros -->
+<div class="bg-surface-container-low rounded-xl p-6 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+            <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Data</label>
+            <input type="date" id="filtroData" class="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border-none">
+        </div>
+        <div>
+            <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Turma</label>
+            <select id="filtroTurma" class="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border-none">
+                <option value="">Todas</option>
+                {% set turmas_distintas = [] %}
+                {% for plano in planos %}
+                    {% if plano.turma_nome not in turmas_distintas %}
+                        {% set _ = turmas_distintas.append(plano.turma_nome) %}
+                        <option value="{{ plano.turma_nome }}">{{ plano.turma_nome }}</option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+        </div>
+        <div class="flex items-end">
+            <button id="limparFiltros" class="w-full px-4 py-3 rounded-lg bg-surface-container-highest text-on-surface-variant hover:bg-primary-fixed transition-all">
+                Limpar Filtros
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-surface-container-low/50">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-bold uppercase text-outline">Data</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold uppercase text-outline">Turma</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold uppercase text-outline">Tema</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold uppercase text-outline">Campo de Experiência</th>
+                    <th class="px-6 py-4 text-center text-xs font-bold uppercase text-outline">Ações</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-surface-container">
+                {% for plano in planos %}
+                <tr class="hover:bg-surface-container-low" data-data="{{ plano.data }}" data-turma="{{ plano.turma_nome }}">
+                    <td class="px-6 py-4 text-sm">{{ plano.data|br_data }}</td>
+                    <td class="px-6 py-4 text-sm">{{ plano.turma_nome }}</td>
+                    <td class="px-6 py-4 font-medium">{{ plano.tema }}</td>
+                    <td class="px-6 py-4 text-sm">{{ plano.campo_experiencia[:50] }}{% if plano.campo_experiencia|length > 50 %}...{% endif %}</td>
+                    <td class="px-6 py-4 text-center">
+                        <div class="flex justify-center gap-2">
+                            <a href="{{ url_for('plano_aula_visualizar', id=plano.id) }}" 
+                               class="p-2 rounded-lg hover:bg-primary-fixed text-primary transition-colors" title="Visualizar/Imprimir">
+                                <span class="material-symbols-outlined text-sm">print</span>
+                            </a>
+                            <a href="{{ url_for('plano_aula_editar', id=plano.id) }}" 
+                               class="p-2 rounded-lg hover:bg-primary-fixed text-primary transition-colors" title="Editar">
+                                <span class="material-symbols-outlined text-sm">edit</span>
+                            </a>
+                            <button onclick="if(confirm('Excluir este plano de aula?')) window.location.href='{{ url_for('plano_aula_excluir', id=plano.id) }}'"
+                                    class="p-2 rounded-lg hover:bg-error-container text-error transition-colors" title="Excluir">
+                                <span class="material-symbols-outlined text-sm">delete</span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="px-6 py-12 text-center text-outline">
+                        <span class="material-symbols-outlined text-4xl mb-2">event_note</span>
+                        <p>Nenhum plano de aula cadastrado</p>
+                        <a href="{{ url_for('plano_aula_criar') }}" class="inline-block mt-4 text-primary hover:underline">Criar primeiro plano</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const filtroData = document.getElementById('filtroData');
+    const filtroTurma = document.getElementById('filtroTurma');
+    const limparFiltros = document.getElementById('limparFiltros');
+    const rows = document.querySelectorAll('tbody tr[data-data]');
+
+    function filtrar() {
+        const data = filtroData.value;
+        const turma = filtroTurma.value;
+
+        rows.forEach(row => {
+            let mostrar = true;
+            if (data && row.getAttribute('data-data') !== data) mostrar = false;
+            if (turma && row.getAttribute('data-turma') !== turma) mostrar = false;
+            row.style.display = mostrar ? '' : 'none';
+        });
+    }
+
+    filtroData.addEventListener('change', filtrar);
+    filtroTurma.addEventListener('change', filtrar);
+    limparFiltros.addEventListener('click', () => {
+        filtroData.value = '';
+        filtroTurma.value = '';
+        filtrar();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "relatorios/base_relatorio.html" %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ total_turmas }}</div>
+        <div class="stat-label">Total de Turmas</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ total_alunos }}</div>
+        <div class="stat-label">Alunos Matriculados</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ vagas_disponiveis }}</div>
+        <div class="stat-label">Vagas Disponíveis</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ media_ocupacao }}%</div>
+        <div class="stat-label">Média de Ocupação</div>
+    </div>
+</div>
+
+<h2>LISTA DE TURMAS</h2>
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Turma</th>
+                <th>Série</th>
+                <th>Turno</th>
+                <th>Professor</th>
+                <th>Alunos</th>
+                <th>Capacidade</th>
+                <th>Ocupação</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for turma in turmas %}
+            <tr>
+                <td>{{ turma.nome }}</td>
+                <td>{{ turma.serie }}</td>
+                <td>{{ turma.turno }}</td>
+                <td>{{ turma.professor_nome or '-' }}</td>
+                <td>{{ turma.alunos_matriculados|length }}</td>
+                <td>{{ turma.capacidade }}</td>
+                <td>{{ ((turma.alunos_matriculados|length / turma.capacidade * 100)|int) }}%</td>
+                <td>
+                    {% if turma.status == 'ativo' %}
+                        <span class="badge badge-success">Ativa</span>
+                    {% else %}
+                        <span class="badge badge-danger">Inativa</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

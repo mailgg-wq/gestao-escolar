@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block titulo %}Gestão Pedagógica{% endblock %}
+
+{% block content %}
+<header class="mb-12">
+    <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Gestão Pedagógica</h1>
+    <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+        <span>ElshadaiSys</span>
+        <span class="mx-2">/</span>
+        <span class="text-primary font-bold">Dashboard Pedagógico</span>
+    </nav>
+</header>
+
+<!-- Cards Rápidos -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-[10px] font-bold uppercase text-blue-700">Média Geral</p>
+                <p class="text-2xl font-bold text-blue-900 mt-2">{{ media_geral|default('7.2') }}</p>
+            </div>
+            <span class="material-symbols-outlined text-blue-500 text-3xl">analytics</span>
+        </div>
+    </div>
+    <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-[10px] font-bold uppercase text-green-700">Frequência</p>
+                <p class="text-2xl font-bold text-green-900 mt-2">{{ frequencia_geral|default('94') }}%</p>
+            </div>
+            <span class="material-symbols-outlined text-green-500 text-3xl">calendar_month</span>
+        </div>
+    </div>
+    <div class="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-6">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-[10px] font-bold uppercase text-purple-700">Aprovados</p>
+                <p class="text-2xl font-bold text-purple-900 mt-2">{{ aprovados|default('85') }}%</p>
+            </div>
+            <span class="material-symbols-outlined text-purple-500 text-3xl">school</span>
+        </div>
+    </div>
+    <div class="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-xl p-6">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-[10px] font-bold uppercase text-yellow-700">Avaliações</p>
+                <p class="text-2xl font-bold text-yellow-900 mt-2">{{ total_avaliacoes|default('12') }}</p>
+            </div>
+            <span class="material-symbols-outlined text-yellow-500 text-3xl">assignment</span>
+        </div>
+    </div>
+</div>
+
+<!-- Acesso Rápido -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden hover:shadow-xl transition-all cursor-pointer" onclick="window.location.href='{{ url_for('lancar_notas') }}'">
+        <div class="p-6 bg-gradient-to-r from-blue-500/10 to-cyan-500/10">
+            <span class="material-symbols-outlined text-4xl text-blue-600">edit_note</span>
+        </div>
+        <div class="p-6">
+            <h3 class="font-headline text-xl font-bold text-on-surface">Lançar Notas</h3>
+            <p class="text-sm text-outline mt-2">Registrar notas bimestrais dos alunos</p>
+        </div>
+    </div>    
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden hover:shadow-xl transition-all cursor-pointer" onclick="window.location.href='{{ url_for('lancar_frequencia') }}'">
+        <div class="p-6 bg-gradient-to-r from-green-500/10 to-emerald-500/10">
+            <span class="material-symbols-outlined text-4xl text-green-600">calendar_month</span>
+        </div>
+        <div class="p-6">
+            <h3 class="font-headline text-xl font-bold text-on-surface">Registrar Frequência</h3>
+            <p class="text-sm text-outline mt-2">Lançar presença/falta dos alunos</p>
+        </div>
+    </div>
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden hover:shadow-xl transition-all cursor-pointer" onclick="window.location.href='{{ url_for('boletim_geral') }}'">
+        <div class="p-6 bg-gradient-to-r from-purple-500/10 to-pink-500/10">
+            <span class="material-symbols-outlined text-4xl text-purple-600">description</span>
+        </div>
+        <div class="p-6">
+            <h3 class="font-headline text-xl font-bold text-on-surface">Boletim Escolar</h3>
+            <p class="text-sm text-outline mt-2">Visualizar boletins por aluno/turma</p>
+        </div>
+    </div>    
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden hover:shadow-xl transition-all cursor-pointer" onclick="window.location.href='{{ url_for('planejamento_listar') }}'">
+        <div class="p-6 bg-gradient-to-r from-yellow-500/10 to-orange-500/10">
+            <span class="material-symbols-outlined text-4xl text-yellow-600">event_note</span>
+        </div>
+        <div class="p-6">
+            <h3 class="font-headline text-xl font-bold text-on-surface">Planejamento Anual</h3>
+            <p class="text-sm text-outline mt-2">Planejamento anual baseado na BNCC com campos de experiência</p>
+            <div class="mt-4 text-primary text-sm font-medium flex items-center gap-1">
+                Acessar planejamentos <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </div>
+        </div>
+    </div>
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden hover:shadow-xl transition-all cursor-pointer" onclick="window.location.href='{{ url_for('plano_aula_listar') }}'">
+        <div class="p-6 bg-gradient-to-r from-teal-500/10 to-cyan-500/10">
+            <span class="material-symbols-outlined text-4xl text-teal-600">event_note</span>
+        </div>
+        <div class="p-6">
+            <h3 class="font-headline text-xl font-bold text-on-surface">Plano de Aula Diário</h3>
+            <p class="text-sm text-outline mt-2">Planejamento diário de aulas com base na BNCC</p>
+            <div class="mt-4 text-primary text-sm font-medium flex items-center gap-1">
+                Gerenciar planos <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </div>
+        </div>
+    </div>   
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden hover:shadow-xl transition-all cursor-pointer" onclick="window.location.href='{{ url_for('agendar_provas') }}'">
+        <div class="p-6 bg-gradient-to-r from-red-500/10 to-rose-500/10">
+            <span class="material-symbols-outlined text-4xl text-red-600">calendar_today</span>
+        </div>
+        <div class="p-6">
+            <h3 class="font-headline text-xl font-bold text-on-surface">Calendário de Provas</h3>
+            <p class="text-sm text-outline mt-2">Agendar avaliações e provas</p>
+        </div>
+    </div>    
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden hover:shadow-xl transition-all cursor-pointer" onclick="window.location.href='{{ url_for('relatorios_pedagogicos') }}'">
+        <div class="p-6 bg-gradient-to-r from-gray-500/10 to-slate-500/10">
+            <span class="material-symbols-outlined text-4xl text-gray-600">analytics</span>
+        </div>
+        <div class="p-6">
+            <h3 class="font-headline text-xl font-bold text-on-surface">Relatórios Pedagógicos</h3>
+            <p class="text-sm text-outline mt-2">Análise de desempenho e frequência</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

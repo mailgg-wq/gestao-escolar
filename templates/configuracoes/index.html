@@ -1,0 +1,587 @@
+{% extends "base.html" %}
+
+{% block titulo %}Configurações{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-10">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Configurações</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElShadaiSys</span>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">Configurações do Sistema</span>
+        </nav>
+    </div>
+</header>
+
+<!-- ABAS -->
+<div class="flex gap-2 mb-8 border-b border-surface-container">
+    <button onclick="abrirAba('escola')" id="tab-escola"
+            class="aba-btn px-6 py-3 text-sm font-bold rounded-t-lg transition-all flex items-center gap-2">
+        <span class="material-symbols-outlined text-base">school</span>
+        Escola
+    </button>
+    <button onclick="abrirAba('bancario')" id="tab-bancario"
+            class="aba-btn px-6 py-3 text-sm font-bold rounded-t-lg transition-all flex items-center gap-2">
+        <span class="material-symbols-outlined text-base">account_balance</span>
+        Contas Bancárias
+    </button>
+    <button onclick="abrirAba('diretores')" id="tab-diretores"
+            class="aba-btn px-6 py-3 text-sm font-bold rounded-t-lg transition-all flex items-center gap-2">
+        <span class="material-symbols-outlined text-base">manage_accounts</span>
+        Diretores
+    </button>
+</div>
+
+<!-- ===== ABA ESCOLA ===== -->
+<div id="aba-escola" class="aba-content">
+    <form method="POST" action="{{ url_for('salvar_config_escola') }}" enctype="multipart/form-data">
+        <div class="bg-surface-container-lowest rounded-2xl editorial-shadow overflow-hidden">
+
+            <!-- Logo -->
+            <div class="p-8 border-b border-surface-container">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-primary">image</span>
+                    <h2 class="font-headline text-lg font-bold text-on-surface">Identidade Visual</h2>
+                </div>
+                <div class="flex items-center gap-8">
+                    <div class="w-24 h-24 rounded-2xl bg-surface-container flex items-center justify-center overflow-hidden border-2 border-dashed border-outline-variant" id="logoPreview">
+                        {% if escola.get('logo') %}
+                        <img src="{{ url_for('static', filename='img/escola/' + escola.logo) }}"class="w-full h-full object-cover" id="logoImg">
+                        {% else %}
+                        <span class="material-symbols-outlined text-4xl text-outline" id="logoIcon">add_photo_alternate</span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Logo da Escola</label>
+                        <input type="file" name="logo" id="logoInput" accept=".png,.jpg,.jpeg,.svg" class="hidden"
+                               onchange="previewLogo(this)">
+                        <button type="button" onclick="document.getElementById('logoInput').click()"
+                                class="px-4 py-2 rounded-lg bg-surface-container text-sm font-bold text-primary hover:bg-surface-container-high transition-all flex items-center gap-2">
+                            <span class="material-symbols-outlined text-base">upload</span>
+                            Enviar logo
+                        </button>
+                        <p class="text-xs text-outline mt-1">PNG, JPG ou SVG — recomendado 200×200px</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dados institucionais -->
+            <div class="p-8 border-b border-surface-container">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-primary">info</span>
+                    <h2 class="font-headline text-lg font-bold text-on-surface">Dados Institucionais</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2">
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Nome da Escola *</label>
+                        <input type="text" name="nome" required value="{{ escola.get('nome','') }}"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">CNPJ</label>
+                        <input type="text" name="cnpj" value="{{ escola.get('cnpj','') }}"
+                               placeholder="00.000.000/0000-00" maxlength="18" oninput="mascaraCNPJ(this)"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contatos -->
+            <div class="p-8 border-b border-surface-container">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-primary">contact_phone</span>
+                    <h2 class="font-headline text-lg font-bold text-on-surface">Contatos</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Telefone</label>
+                        <input type="text" name="telefone" value="{{ escola.get('telefone','') }}"
+                               placeholder="(00) 00000-0000"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">E-mail</label>
+                        <input type="email" name="email" value="{{ escola.get('email','') }}"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Site</label>
+                        <input type="text" name="site" value="{{ escola.get('site','') }}"
+                               placeholder="www.escola.com.br"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Endereço -->
+            <div class="p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-primary">location_on</span>
+                    <h2 class="font-headline text-lg font-bold text-on-surface">Endereço</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="lg:col-span-2">
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Logradouro</label>
+                        <input type="text" name="endereco" value="{{ escola.get('endereco','') }}"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Número</label>
+                        <input type="text" name="numero" value="{{ escola.get('numero','') }}"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Complemento</label>
+                        <input type="text" name="complemento" value="{{ escola.get('complemento','') }}"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Bairro</label>
+                        <input type="text" name="bairro" value="{{ escola.get('bairro','') }}"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Cidade</label>
+                        <input type="text" name="cidade" value="{{ escola.get('cidade','') }}"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">UF</label>
+                        <select name="uf" class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                            <option value="">—</option>
+                            {% for uf in ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'] %}
+                            <option value="{{ uf }}" {% if escola.get('uf') == uf %}selected{% endif %}>{{uf}}</option>
+                            {% endfor %} 
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">CEP</label>
+                        <input type="text" name="cep" value="{{ escola.get('cep','') }}"
+                               placeholder="00000-000" maxlength="9" oninput="mascaraCEP(this)"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Informações Adicionais -->
+        <div class="p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="material-symbols-outlined text-primary">description</span>
+                <h2 class="font-headline text-lg font-bold text-on-surface">Informações Adicionais</h2>
+            </div>
+            <div>
+                <textarea name="informacoes_adicionais" rows="5" 
+                        class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm"
+                        placeholder="Digite aqui informações adicionais sobre a escola...">{{ escola.get('informacoes_adicionais', '') }}</textarea>
+                <p class="text-xs text-outline mt-2">Estas informações aparecerão no card da escola e no rodapé dos relatórios</p>
+            </div>
+        </div>
+        <div class="flex justify-end mt-6">
+            <button type="submit"
+                    class="px-8 py-3 rounded-xl bg-gradient-to-br from-primary to-primary-container text-white font-headline font-bold flex items-center gap-2 editorial-shadow hover:scale-105 transition-all">
+                <span class="material-symbols-outlined">save</span>
+                Salvar Dados da Escola
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="bg-surface-container-lowest border border-surface-container rounded-2xl p-6 mt-6">
+
+    <!-- Cabeçalho -->
+    <div class="flex items-center gap-4 mb-4">
+        
+        <!-- Logo -->
+        <div class="w-20 h-20 rounded-xl bg-surface-container flex items-center justify-center overflow-hidden">
+            {% if escola.get('logo') %}
+                <img src="{{ url_for('static', filename='img/escola/' + escola.get('logo')) }}" 
+                     class="w-full h-full object-cover">
+            {% else %}
+                <span class="material-symbols-outlined text-3xl text-outline">school</span>
+            {% endif %}
+        </div>
+
+        <!-- Nome + CNPJ -->
+        <div>
+            <h2 class="text-lg font-bold text-on-surface uppercase">
+                {{ escola.get('nome', 'ESCOLA EL-SHADAI') }}
+            </h2>
+            <p class="text-sm text-on-surface">
+                <strong>CNPJ:</strong> {{ escola.get('cnpj', '') }}
+            </p>
+        </div>
+    </div>
+
+    <!-- Dados -->
+    <div class="text-sm text-on-surface space-y-1">
+        <p><strong>Telefone:</strong> {{ escola.get('telefone', '') }}</p>
+        <p><strong>E-mail:</strong> {{ escola.get('email', '') }}</p>
+        <p><strong>Site:</strong> {{ escola.get('site', '') }}</p>
+
+        <p>
+            <strong>Endereço:</strong>
+            {{ escola.get('endereco','') }},
+            {{ escola.get('numero','') }},
+            {{ escola.get('complemento')}},
+            {{ escola.get('bairro','') }},
+            {{ escola.get('cidade','') }},
+            {{ escola.get('uf','') }}.
+        </p>
+    </div>
+
+    <!-- Frase / Rodapé institucional -->
+    {% if escola.get('informacoes_adicionais') %}
+    <div class="mt-4 pt-3 border-t border-surface-container text-center">
+        <p class="text-sm italic text-outline">
+            {{ escola.get('informacoes_adicionais') }}
+        </p>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- ===== ABA CONTAS BANCÁRIAS ===== -->
+<div id="aba-bancario" class="aba-content hidden">
+
+    <!-- Lista de contas -->
+    {% if contas_bancarias %}
+    <div class="bg-surface-container-lowest rounded-2xl editorial-shadow overflow-hidden mb-6">
+        <div class="px-8 py-5 border-b border-surface-container flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary">account_balance</span>
+            <h3 class="font-headline text-lg font-bold text-on-surface">Contas Cadastradas</h3>
+            <span class="bg-primary/10 text-primary text-xs font-bold px-2 py-0.5 rounded-full">{{ contas_bancarias|length }}</span>
+        </div>
+        <div class="divide-y divide-surface-container">
+            {% for conta in contas_bancarias %}
+            <div class="px-8 py-4 flex items-center justify-between hover:bg-surface-container-low/50 transition-colors">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-primary text-base">account_balance</span>
+                    </div>
+                    <div>
+                        <p class="font-bold text-sm text-on-surface">{{ conta.banco }}</p>
+                        <p class="text-xs text-outline">Ag. {{ conta.agencia }} · CC {{ conta.conta }} · {{ conta.tipo }}</p>
+                        {% if conta.pix %}
+                        <p class="text-xs text-primary">PIX: {{ conta.pix }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs px-2 py-0.5 rounded-full {% if conta.ativo %}bg-green-100 text-green-700{% else %}bg-gray-100 text-gray-500{% endif %} font-bold">
+                        {{ 'Ativa' if conta.ativo else 'Inativa' }}
+                    </span>
+                    <form method="POST" action="{{ url_for('excluir_conta_bancaria', id=conta.id) }}"
+                          onsubmit="return confirm('Excluir esta conta bancária?')">
+                        <button type="submit" class="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-all">
+                            <span class="material-symbols-outlined text-base">delete</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Formulário nova conta -->
+    <div class="bg-surface-container-lowest rounded-2xl editorial-shadow overflow-hidden">
+        <div class="px-8 py-5 border-b border-surface-container flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary">add_card</span>
+            <h3 class="font-headline text-lg font-bold text-on-surface">Nova Conta Bancária</h3>
+        </div>
+        <form method="POST" action="{{ url_for('salvar_conta_bancaria') }}" class="p-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Banco *</label>
+                    <input type="text" name="banco" required placeholder="Ex: Bradesco, Itaú, Caixa..."
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Agência</label>
+                    <input type="text" name="agencia" placeholder="0000-0"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Conta</label>
+                    <input type="text" name="conta" placeholder="00000-0"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Tipo</label>
+                    <select name="tipo" class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                        <option value="Corrente">Conta Corrente</option>
+                        <option value="Poupança">Conta Poupança</option>
+                        <option value="Pagamento">Conta Pagamento</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Titular</label>
+                    <input type="text" name="titular"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Chave PIX</label>
+                    <input type="text" name="pix" placeholder="CNPJ, e-mail, telefone ou aleatória"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                </div>
+            </div>
+            <div class="flex justify-end mt-6">
+                <button type="submit"
+                        class="px-8 py-3 rounded-xl bg-gradient-to-br from-primary to-primary-container text-white font-headline font-bold flex items-center gap-2 editorial-shadow hover:scale-105 transition-all">
+                    <span class="material-symbols-outlined">add</span>
+                    Adicionar Conta
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ===== ABA DIRETORES ===== -->
+<div id="aba-diretores" class="aba-content hidden">
+
+    <!-- Lista de diretores -->
+    {% if diretores %}
+    <div class="bg-surface-container-lowest rounded-2xl editorial-shadow overflow-hidden mb-6">
+        <div class="px-8 py-5 border-b border-surface-container flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary">manage_accounts</span>
+            <h3 class="font-headline text-lg font-bold text-on-surface">Diretores Cadastrados</h3>
+            <span class="bg-primary/10 text-primary text-xs font-bold px-2 py-0.5 rounded-full">{{ diretores|length }}</span>
+        </div>
+        <div class="divide-y divide-surface-container">
+            {% for dir in diretores %}
+            <div class="px-8 py-4 flex items-center justify-between hover:bg-surface-container-low/50 transition-colors">
+                <div class="flex items-center gap-4">
+                    {% if dir.foto %}
+                    <img src="/uploads/{{ dir.foto }}" class="w-12 h-12 rounded-full object-cover">
+                    {% else %}
+                    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-primary">person</span>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <p class="font-bold text-sm text-on-surface">{{ dir.nome }}</p>
+                        <p class="text-xs text-outline">{{ dir.cargo }} · {{ dir.email }}</p>
+                        {% if dir.telefone %}
+                        <p class="text-xs text-outline">{{ dir.telefone }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs px-2 py-0.5 rounded-full {% if dir.ativo %}bg-green-100 text-green-700{% else %}bg-gray-100 text-gray-500{% endif %} font-bold">
+                        {{ 'Ativo' if dir.ativo else 'Inativo' }}
+                    </span>
+                    <form method="POST" action="{{ url_for('excluir_diretor', id=dir.id) }}"
+                          onsubmit="return confirm('Excluir este diretor?')">
+                        <button type="submit" class="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-all">
+                            <span class="material-symbols-outlined text-base">delete</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Formulário novo diretor -->
+    <div class="bg-surface-container-lowest rounded-2xl editorial-shadow overflow-hidden">
+        <div class="px-8 py-5 border-b border-surface-container flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary">person_add</span>
+            <h3 class="font-headline text-lg font-bold text-on-surface">Novo Diretor</h3>
+        </div>
+
+        <form method="POST" action="{{ url_for('salvar_diretor') }}" class="divide-y divide-surface-container">
+
+            <!-- Dados pessoais -->
+            <div class="p-8">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-outline mb-5">Dados Pessoais</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2">
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Nome completo *</label>
+                        <input type="text" name="nome" required
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Cargo</label>
+                        <select name="cargo" class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                            <option value="Diretor">Diretor</option>
+                            <option value="Vice-Diretor">Vice-Diretor</option>
+                            <option value="Coordenador">Coordenador</option>
+                            <option value="Supervisor">Supervisor</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">CPF</label>
+                        <input type="text" name="cpf" placeholder="000.000.000-00" maxlength="14"
+                               oninput="mascaraCPF(this)"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">RG</label>
+                        <input type="text" name="rg"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Data de Nascimento</label>
+                        <input type="date" name="data_nascimento"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Telefone</label>
+                        <input type="text" name="telefone" placeholder="(00) 00000-0000"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Especialidade</label>
+                        <input type="text" name="especialidade"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Formação</label>
+                        <input type="text" name="formacao"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Instituição</label>
+                        <input type="text" name="instituicao"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Endereço -->
+            <div class="p-8">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-outline mb-5">Endereço</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="lg:col-span-2">
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Logradouro</label>
+                        <input type="text" name="endereco"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Número</label>
+                        <input type="text" name="numero"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Bairro</label>
+                        <input type="text" name="bairro"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Cidade</label>
+                        <input type="text" name="cidade"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">UF</label>
+                        <select name="uf" class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                            <option value="">—</option>
+                            {% for uf in ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'] %}
+                            <option value="{{ uf }}" {% if escola.get('uf') == uf %}selected{% endif %}>{{ uf }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">CEP</label>
+                        <input type="text" name="cep" placeholder="00000-000" maxlength="9"
+                               oninput="mascaraCEP(this)"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Complemento</label>
+                        <input type="text" name="complemento"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Acesso ao sistema -->
+            <div class="p-8">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-outline mb-1">Acesso ao Sistema</p>
+                <p class="text-xs text-outline mb-5">Preencha o e-mail e senha para criar o login do diretor.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">E-mail de acesso *</label>
+                        <input type="email" name="email" required
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Senha inicial</label>
+                        <input type="password" name="senha" placeholder="Deixe em branco para não criar login"
+                               class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20 text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-8 flex justify-end">
+                <button type="submit"
+                        class="px-8 py-3 rounded-xl bg-gradient-to-br from-primary to-primary-container text-white font-headline font-bold flex items-center gap-2 editorial-shadow hover:scale-105 transition-all">
+                    <span class="material-symbols-outlined">person_add</span>
+                    Cadastrar Diretor
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// ── Abas ────────────────────────────────────────────────────
+function abrirAba(nome) {
+    document.querySelectorAll('.aba-content').forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('.aba-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-primary', 'border-b-2', 'border-primary', '-mb-px');
+        btn.classList.add('text-outline');
+    });
+    document.getElementById('aba-' + nome).classList.remove('hidden');
+    const btn = document.getElementById('tab-' + nome);
+    btn.classList.add('bg-white', 'text-primary', 'border-b-2', 'border-primary', '-mb-px');
+    btn.classList.remove('text-outline');
+    history.replaceState(null, '', '#' + nome);
+}
+
+// Abre a aba correta ao carregar (pelo hash da URL)
+window.addEventListener('DOMContentLoaded', () => {
+    const hash = window.location.hash.replace('#', '') || 'escola';
+    const abas = ['escola', 'bancario', 'diretores'];
+    abrirAba(abas.includes(hash) ? hash : 'escola');
+});
+
+// ── Máscaras ─────────────────────────────────────────────────
+function mascaraCNPJ(el) {
+    let v = el.value.replace(/\D/g, '').slice(0, 14);
+    if (v.length > 12) v = v.slice(0,2)+'.'+v.slice(2,5)+'.'+v.slice(5,8)+'/'+v.slice(8,12)+'-'+v.slice(12);
+    else if (v.length > 8) v = v.slice(0,2)+'.'+v.slice(2,5)+'.'+v.slice(5,8)+'/'+v.slice(8);
+    else if (v.length > 5) v = v.slice(0,2)+'.'+v.slice(2,5)+'.'+v.slice(5);
+    else if (v.length > 2) v = v.slice(0,2)+'.'+v.slice(2);
+    el.value = v;
+}
+
+function mascaraCEP(el) {
+    let v = el.value.replace(/\D/g, '').slice(0, 8);
+    if (v.length > 5) v = v.slice(0,5)+'-'+v.slice(5);
+    el.value = v;
+}
+
+function mascaraCPF(el) {
+    let v = el.value.replace(/\D/g, '').slice(0, 11);
+    if (v.length > 9) v = v.slice(0,3)+'.'+v.slice(3,6)+'.'+v.slice(6,9)+'-'+v.slice(9);
+    else if (v.length > 6) v = v.slice(0,3)+'.'+v.slice(3,6)+'.'+v.slice(6);
+    else if (v.length > 3) v = v.slice(0,3)+'.'+v.slice(3);
+    el.value = v;
+}
+
+// ── Preview logo ─────────────────────────────────────────────
+function previewLogo(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            const preview = document.getElementById('logoPreview');
+            preview.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover">`;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+{% endblock %}

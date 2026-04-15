@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block titulo %}Editar Fornecedor{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-8 no-print">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Editar Fornecedor</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElShadaiSys</span><span class="mx-2">/</span>
+            <a href="{{ url_for('dashboard_financeiro') }}" class="hover:text-primary">Financeiro</a>
+            <span class="mx-2">/</span>
+            <a href="{{ url_for('listar_fornecedores') }}" class="hover:text-primary">Fornecedores</a>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">Editar</span>
+        </nav>
+    </div>
+    <a href="{{ url_for('listar_fornecedores') }}"
+       class="bg-surface-container-high text-on-surface-variant px-6 py-3 rounded-xl font-headline font-bold flex items-center gap-2 hover:bg-surface-container-highest transition-all">
+        <span class="material-symbols-outlined">arrow_back</span>Voltar
+    </a>
+</header>
+
+<form method="POST">
+<div class="space-y-6">
+
+    <div class="bg-surface-container-lowest rounded-2xl editorial-shadow overflow-hidden">
+        <div class="p-8 border-b border-surface-container">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="material-symbols-outlined text-primary">badge</span>
+                <h2 class="font-headline text-lg font-bold">Dados Básicos</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Tipo *</label>
+                    <select name="tipo" id="tipo" required onchange="atualizarLabel()"
+                            class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none text-sm">
+                        <option value="PJ" {% if fornecedor.tipo=='PJ' %}selected{% endif %}>Pessoa Jurídica</option>
+                        <option value="PF" {% if fornecedor.tipo=='PF' %}selected{% endif %}>Pessoa Física</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Nome / Razão Social *</label>
+                    <input type="text" name="nome" required value="{{ fornecedor.nome }}"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none text-sm">
+                </div>
+                <div>
+                    <label id="label-doc" class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">
+                        {{ 'CNPJ' if fornecedor.tipo == 'PJ' else 'CPF' }}
+                    </label>
+                    <input type="text" name="documento" id="documento" value="{{ fornecedor.documento or '' }}"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none text-sm">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-surface-container-lowest rounded-2xl editorial-shadow overflow-hidden">
+        <div class="p-8 border-b border-surface-container">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="material-symbols-outlined text-primary">contact_phone</span>
+                <h2 class="font-headline text-lg font-bold">Contato</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {% for field, label, placeholder in [
+                    ('telefone','Telefone','(62) 99999-9999'),
+                    ('email','E-mail','contato@empresa.com'),
+                    ('site','Site','www.empresa.com.br')
+                ] %}
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">{{ label }}</label>
+                    <input type="text" name="{{ field }}" value="{{ fornecedor[field] or '' }}" placeholder="{{ placeholder }}"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none text-sm">
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-surface-container-lowest rounded-2xl editorial-shadow overflow-hidden">
+        <div class="p-8 border-b border-surface-container">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="material-symbols-outlined text-primary">location_on</span>
+                <h2 class="font-headline text-lg font-bold">Endereço</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">CEP</label>
+                    <input type="text" name="cep" id="cep" value="{{ fornecedor.cep or '' }}"
+                           oninput="buscarCEP(this.value)"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none text-sm">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Logradouro</label>
+                    <input type="text" name="endereco" id="endereco" value="{{ fornecedor.endereco or '' }}"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Número</label>
+                    <input type="text" name="numero" value="{{ fornecedor.numero or '' }}"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Complemento</label>
+                    <input type="text" name="complemento" value="{{ fornecedor.complemento or '' }}"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Bairro</label>
+                    <input type="text" name="bairro" id="bairro" value="{{ fornecedor.bairro or '' }}"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Cidade</label>
+                    <input type="text" name="cidade" id="cidade" value="{{ fornecedor.cidade or '' }}"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">UF</label>
+                    <input type="text" name="uf" id="uf" value="{{ fornecedor.uf or '' }}" maxlength="2"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none text-sm">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-surface-container-lowest rounded-2xl editorial-shadow overflow-hidden">
+        <div class="p-8 border-b border-surface-container">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="material-symbols-outlined text-primary">account_balance</span>
+                <h2 class="font-headline text-lg font-bold">Dados Bancários</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {% for field, label, placeholder in [
+                    ('banco','Banco','Ex: Bradesco, Itaú...'),
+                    ('agencia','Agência','0000-0'),
+                    ('conta','Conta','00000-0')
+                ] %}
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">{{ label }}</label>
+                    <input type="text" name="{{ field }}" value="{{ fornecedor[field] or '' }}" placeholder="{{ placeholder }}"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none text-sm">
+                </div>
+                {% endfor %}
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Tipo de Conta</label>
+                    <select name="tipo_conta"
+                            class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none text-sm">
+                        <option value="">Selecione</option>
+                        {% for tc in ['Corrente','Poupança','Pagamento'] %}
+                        <option value="{{ tc }}" {% if fornecedor.tipo_conta == tc %}selected{% endif %}>{{ tc }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Chave PIX</label>
+                    <input type="text" name="pix" value="{{ fornecedor.pix or '' }}"
+                           class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none text-sm">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-surface-container-lowest rounded-2xl editorial-shadow overflow-hidden">
+        <div class="p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="material-symbols-outlined text-primary">notes</span>
+                <h2 class="font-headline text-lg font-bold">Observações</h2>
+            </div>
+            <textarea name="observacao" rows="3"
+                      class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none text-sm resize-none">{{ fornecedor.observacao or '' }}</textarea>
+        </div>
+    </div>
+
+</div>
+
+<div class="flex justify-end gap-4 mt-6 no-print">
+    <a href="{{ url_for('listar_fornecedores') }}"
+       class="px-8 py-3 rounded-xl border border-outline-variant text-on-surface-variant font-headline font-bold hover:bg-surface-container-low transition-all flex items-center gap-2">
+        <span class="material-symbols-outlined">close</span>Cancelar
+    </a>
+    <button type="submit"
+            class="px-8 py-3 rounded-xl bg-gradient-to-br from-primary to-primary-container text-white font-headline font-bold flex items-center gap-2 editorial-shadow hover:scale-105 transition-all">
+        <span class="material-symbols-outlined">save</span>Salvar Alterações
+    </button>
+</div>
+</form>
+
+<script>
+function atualizarLabel() {
+    const tipo = document.getElementById('tipo').value;
+    document.getElementById('label-doc').textContent = tipo === 'PJ' ? 'CNPJ' : 'CPF';
+    document.getElementById('documento').placeholder = tipo === 'PJ' ? '00.000.000/0000-00' : '000.000.000-00';
+}
+async function buscarCEP(cep) {
+    cep = cep.replace(/\D/g,'');
+    if (cep.length !== 8) return;
+    try {
+        const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+        const d = await r.json();
+        if (!d.erro) {
+            document.getElementById('endereco').value = d.logradouro || '';
+            document.getElementById('bairro').value   = d.bairro     || '';
+            document.getElementById('cidade').value   = d.localidade || '';
+            document.getElementById('uf').value       = d.uf         || '';
+        }
+    } catch(e) {}
+}
+</script>
+{% endblock %}

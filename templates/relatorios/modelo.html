@@ -1,0 +1,488 @@
+{% extends "base.html" %}
+
+{% block titulo %}Relatório - EduCurator{% endblock %}
+
+{% block styles %}
+<style>
+    /* Estilos para impressão - esconde elementos do sistema */
+    @media print {
+        .no-print {
+            display: none !important;
+        }
+        .sidebar, .top-bar, .fixed, header, .btn, button, .action-buttons, nav {
+            display: none !important;
+        }
+        .main-content {
+            margin-left: 0 !important;
+            padding: 0 !important;
+        }
+        body {
+            background: white;
+            margin: 0;
+            padding: 0;
+        }
+        .report-container {
+            box-shadow: none;
+            border-radius: 0;
+            padding: 0;
+            margin: 0;
+        }
+        .page-break {
+            page-break-before: always;
+        }
+        @page {
+            size: A4;
+            margin: 1.8cm;
+        }
+    }
+
+    /* Estilos do relatório */
+    .report-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+        padding: 20px;
+    }
+
+    /* Cabeçalho minimalista */
+    .report-header {
+        border-bottom: 1px solid #e5e7eb;
+        padding: 15px 0 25px 0;
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .logo-section {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .logo-section img {
+        height: 60px;
+        width: auto;
+        object-fit: contain;
+    }
+
+    .school-info h2 {
+        font-size: 18px;
+        font-weight: 600;
+        color: #111827;
+        margin: 0 0 4px 0;
+    }
+
+    .school-info p {
+        font-size: 11px;
+        color: #6b7280;
+        margin: 2px 0;
+        line-height: 1.4;
+    }
+
+    .report-meta {
+        text-align: right;
+    }
+
+    .report-meta h1 {
+        font-size: 20px;
+        font-weight: 600;
+        color: #111827;
+        margin: 0 0 8px 0;
+    }
+
+    .report-meta p {
+        font-size: 11px;
+        color: #6b7280;
+        margin: 2px 0;
+    }
+
+    /* Título do relatório */
+    .report-title {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .report-title h3 {
+        font-size: 14px;
+        font-weight: 500;
+        color: #6b7280;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin: 0;
+    }
+
+    /* Cards minimalistas */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 40px;
+    }
+
+    .stat-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 16px;
+        text-align: center;
+        background: white;
+    }
+
+    .stat-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 4px;
+    }
+
+    .stat-label {
+        font-size: 11px;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Tabelas minimalistas */
+    .table-wrapper {
+        overflow-x: auto;
+        margin-bottom: 30px;
+    }
+
+    .report-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+    }
+
+    .report-table th {
+        text-align: left;
+        padding: 12px 8px;
+        border-bottom: 1px solid #e5e7eb;
+        font-weight: 600;
+        color: #111827;
+        background: white;
+    }
+
+    .report-table td {
+        padding: 10px 8px;
+        border-bottom: 1px solid #f3f4f6;
+        color: #374151;
+    }
+
+    .report-table tr:hover td {
+        background-color: #f9fafb;
+    }
+
+    /* Badges minimalistas */
+    .badge {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 500;
+    }
+
+    .badge-success {
+        background: #f0fdf4;
+        color: #166534;
+        border: 1px solid #dcfce7;
+    }
+
+    .badge-warning {
+        background: #fffbeb;
+        color: #92400e;
+        border: 1px solid #fef3c7;
+    }
+
+    .badge-danger {
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fee2e2;
+    }
+
+    .badge-info {
+        background: #eff6ff;
+        color: #1e40af;
+        border: 1px solid #dbeafe;
+    }
+
+    /* Rodapé */
+    .report-footer {
+        border-top: 1px solid #e5e7eb;
+        padding: 20px 0 0 0;
+        margin-top: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        font-size: 10px;
+        color: #9ca3af;
+    }
+
+    .system-info {
+        text-align: left;
+    }
+
+    .print-info {
+        text-align: right;
+    }
+
+    /* Linhas finas */
+    .divider-light {
+        height: 1px;
+        background: #e5e7eb;
+        margin: 20px 0;
+    }
+
+    /* Botão de impressão */
+    .print-btn {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #111827;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 40px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 1000;
+        transition: all 0.2s;
+    }
+
+    .print-btn:hover {
+        background: #374151;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Botão de impressão (não aparece na impressão) -->
+<div class="no-print">
+    <button class="print-btn" onclick="window.print()">
+        <span class="material-symbols-outlined" style="font-size: 18px;">print</span>
+        Imprimir Relatório
+    </button>
+</div>
+
+<div class="report-container">
+    <!-- Cabeçalho com logo e dados da escola -->
+    <div class="report-header">
+        <div class="logo-section">
+            <!-- Tenta carregar a logo do sistema -->
+            <img src="{{ url_for('static', filename='img/escola_logo.png') }}" 
+                 alt="Logo da Escola"
+                 onerror="this.src='{{ url_for('static', filename='img/elshadaisys.png') }}'; this.onerror=function(){this.style.display='none'; this.parentElement.innerHTML='<div style=\"width:50px;height:50px;background:#f3f4f6;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;\">📚</div>' + this.parentElement.innerHTML;}">
+            <div class="school-info">
+                <h2>ESCOLA MUNICIPAL EXEMPLO</h2>
+                <p>Rua das Flores, 123 - Centro | CEP: 01234-567 | São Paulo - SP</p>
+                <p>CNPJ: 12.345.678/0001-90 | Telefone: (11) 3456-7890</p>
+                <p>Email: contato@escolaexemplo.com.br</p>
+            </div>
+        </div>
+        <div class="report-meta">
+            <h1>RELATÓRIO GERAL</h1>
+            <p>Ano Letivo: 2025</p>
+            <p>Período: 1º Bimestre</p>
+        </div>
+    </div>
+
+    <!-- Título do relatório -->
+    <div class="report-title">
+        <h3>RELATÓRIO DE GESTÃO ESCOLAR</h3>
+    </div>
+
+    <!-- Cards de estatísticas -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">187</div>
+            <div class="stat-label">Alunos Matriculados</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">24</div>
+            <div class="stat-label">Professores</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">12</div>
+            <div class="stat-label">Turmas Ativas</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">94%</div>
+            <div class="stat-label">Frequência Média</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">7.8</div>
+            <div class="stat-label">Média Geral</div>
+        </div>
+    </div>
+
+    <!-- Lista de Alunos -->
+    <div class="table-wrapper">
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Matrícula</th>
+                    <th>Aluno</th>
+                    <th>Turma</th>
+                    <th>Média</th>
+                    <th>Frequência</th>
+                    <th>Situação</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>#2025001</td>
+                    <td>Ana Paula Silva</td>
+                    <td>6º Ano A</td>
+                    <td>8.5</td>
+                    <td>96%</td>
+                    <td><span class="badge badge-success">Aprovado</span></td>
+                </tr>
+                <tr>
+                    <td>#2025002</td>
+                    <td>Bruno Costa</td>
+                    <td>6º Ano A</td>
+                    <td>7.2</td>
+                    <td>89%</td>
+                    <td><span class="badge badge-success">Aprovado</span></td>
+                </tr>
+                <tr>
+                    <td>#2025003</td>
+                    <td>Carla Mendes</td>
+                    <td>7º Ano B</td>
+                    <td>5.8</td>
+                    <td>75%</td>
+                    <td><span class="badge badge-warning">Recuperação</span></td>
+                </tr>
+                <tr>
+                    <td>#2025004</td>
+                    <td>Daniel Oliveira</td>
+                    <td>7º Ano B</td>
+                    <td>4.5</td>
+                    <td>68%</td>
+                    <td><span class="badge badge-danger">Reprovado</span></td>
+                </tr>
+                <tr>
+                    <td>#2025005</td>
+                    <td>Fernanda Lima</td>
+                    <td>8º Ano A</td>
+                    <td>9.0</td>
+                    <td>98%</td>
+                    <td><span class="badge badge-success">Aprovado</span></td>
+                </tr>
+                <tr>
+                    <td>#2025006</td>
+                    <td>Gabriel Souza</td>
+                    <td>8º Ano A</td>
+                    <td>6.5</td>
+                    <td>82%</td>
+                    <td><span class="badge badge-success">Aprovado</span></td>
+                </tr>
+                <tr>
+                    <td>#2025007</td>
+                    <td>Helena Rocha</td>
+                    <td>9º Ano A</td>
+                    <td>7.8</td>
+                    <td>91%</td>
+                    <td><span class="badge badge-success">Aprovado</span></td>
+                </tr>
+                <tr>
+                    <td>#2025008</td>
+                    <td>Igor Nunes</td>
+                    <td>9º Ano A</td>
+                    <td>5.2</td>
+                    <td>70%</td>
+                    <td><span class="badge badge-warning">Recuperação</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="divider-light"></div>
+
+    <!-- Resumo Financeiro -->
+    <div class="table-wrapper">
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Descrição</th>
+                    <th>Valor Previsto</th>
+                    <th>Valor Realizado</th>
+                    <th>Diferença</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Mensalidades</td>
+                    <td>R$ 93.500,00</td>
+                    <td>R$ 87.200,00</td>
+                    <td>R$ 6.300,00</td>
+                    <td><span class="badge badge-warning">Parcial</span></td>
+                </tr>
+                <tr>
+                    <td>Matrículas</td>
+                    <td>R$ 18.600,00</td>
+                    <td>R$ 18.600,00</td>
+                    <td>R$ 0,00</td>
+                    <td><span class="badge badge-success">Realizado</span></td>
+                </tr>
+                <tr>
+                    <td>Material Escolar</td>
+                    <td>R$ 12.400,00</td>
+                    <td>R$ 11.850,00</td>
+                    <td>R$ 550,00</td>
+                    <td><span class="badge badge-success">Realizado</span></td>
+                </tr>
+                <tr>
+                    <td>Despesas Operacionais</td>
+                    <td>R$ 45.000,00</td>
+                    <td>R$ 42.300,00</td>
+                    <td>R$ 2.700,00</td>
+                    <td><span class="badge badge-success">Realizado</span></td>
+                </tr>
+            </tbody>
+            <tfoot style="border-top: 1px solid #e5e7eb;">
+                <tr>
+                    <th style="font-weight: 600;">TOTAL</th>
+                    <th>R$ 169.500,00</th>
+                    <th>R$ 159.950,00</th>
+                    <th>R$ 9.550,00</th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <!-- Rodapé com nome do sistema e data/hora -->
+    <div class="report-footer">
+        <div class="system-info">
+            <p>EduCurator - Sistema de Gestão Escolar</p>
+            <p>www.educurator.com.br</p>
+        </div>
+        <div class="print-info">
+            <p>Documento gerado eletronicamente</p>
+            <p>{{ datetime.now().strftime("%d/%m/%Y às %H:%M:%S") }}</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Garantir que ao imprimir, os elementos do sistema sejam escondidos
+    window.onbeforeprint = function() {
+        document.body.classList.add('printing');
+    };
+    window.onafterprint = function() {
+        document.body.classList.remove('printing');
+    };
+</script>
+{% endblock %}

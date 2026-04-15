@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block titulo %}Professores - ElshadaiSys{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<header class="flex justify-between items-end mb-12">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Professores</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElshadaiSys</span>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">Corpo Docente</span>
+        </nav>
+    </div>
+    <a href="{{ url_for('cadastrar_professor') }}" class="bg-gradient-to-br from-primary to-primary-container text-white px-8 py-3.5 rounded-xl font-headline font-bold flex items-center gap-2 editorial-shadow hover:scale-105 active:scale-95 transition-all">
+        <span class="material-symbols-outlined">add</span>
+        Novo Professor
+    </a>
+</header>
+
+<!-- Filters Section -->
+<section class="bg-surface-container-low rounded-xl p-6 mb-8 flex flex-wrap items-center gap-6">
+    <div class="flex-1 min-w-[300px]">
+        <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Busca por nome</label>
+        <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">search</span>
+            <input id="searchInput" class="w-full pl-12 pr-4 py-3 rounded-lg bg-surface-container-lowest border-none focus:ring-2 focus:ring-primary/20 text-sm font-body transition-all" 
+                   placeholder="Nome do professor ou especialidade..." type="text">
+        </div>
+    </div>
+    <div class="w-48">
+        <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Especialidade</label>
+        <select id="especialidadeFilter" class="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border-none focus:ring-2 focus:ring-primary/20 text-sm font-body appearance-none transition-all">
+            <option value="">Todas as Especialidades</option>
+            {% set especialidades = professores|map(attribute='especialidade')|unique|list %}
+            {% for esp in especialidades %}
+            <option value="{{ esp }}">{{ esp }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="self-end">
+        <button id="clearFilters" class="p-3 rounded-lg bg-surface-container-highest text-on-surface-variant hover:bg-primary-fixed hover:text-primary transition-colors">
+            <span class="material-symbols-outlined">clear</span>
+        </button>
+    </div>
+</section>
+
+<!-- Table Container -->
+<div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+    <table class="w-full text-left border-collapse">
+        <thead class="bg-surface-container-low/50">
+            <tr>
+                <th class="px-8 py-5 text-[10px] font-label font-bold uppercase tracking-widest text-outline">Professor</th>
+                <th class="px-8 py-5 text-[10px] font-label font-bold uppercase tracking-widest text-outline">CPF</th>
+                <th class="px-8 py-5 text-[10px] font-label font-bold uppercase tracking-widest text-outline">Telefone</th>
+                <th class="px-8 py-5 text-[10px] font-label font-bold uppercase tracking-widest text-outline">Email</th>
+                <th class="px-8 py-5 text-[10px] font-label font-bold uppercase tracking-widest text-outline">Especialidade</th>
+                <th class="px-8 py-5 text-[10px] font-label font-bold uppercase tracking-widest text-outline text-right">Ações</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-surface-container">
+            {% for professor in professores %}
+            <tr class="hover:bg-surface-container-low transition-colors group" data-especialidade="{{ professor.especialidade }}">
+                <td class="px-8 py-5">
+                    <div class="flex items-center gap-4">
+                        <div class="h-10 w-10 rounded-full bg-blue-100 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                            {% if professor.foto %}
+                                <img src="/{{ professor.foto }}" class="w-full h-full object-cover" alt="Foto">
+                            {% else %}
+                                <span class="material-symbols-outlined text-primary">person</span>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <p class="font-headline font-bold text-on-surface">{{ professor.nome }}</p>
+                            <p class="text-xs text-outline">Contratado: {{ professor.data_contratacao }}</p>
+                        </div>
+                    </div>
+                </td>
+                <td class="px-8 py-5 text-sm font-body text-outline">{{ professor.cpf }}</td>
+                <td class="px-8 py-5 text-sm font-body text-outline">{{ professor.telefone }}</td>
+                <td class="px-8 py-5 text-sm font-body text-outline">{{ professor.email }}</td>
+                <td class="px-8 py-5">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary-fixed text-on-primary-fixed-variant">
+                        {{ professor.especialidade }}
+                    </span>
+                </td>
+                <td class="px-8 py-5 text-right">
+                    <div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <a href="{{ url_for('ficha_professor', id=professor.id) }}" class="p-2 rounded-lg hover:bg-primary-fixed text-primary transition-colors" title="Ver Ficha">
+                            <span class="material-symbols-outlined text-[20px]">visibility</span>
+                        </a>
+                        <a href="{{ url_for('editar_professor', id=professor.id) }}" class="p-2 rounded-lg hover:bg-primary-fixed text-primary transition-colors" title="Editar">                            <span class="material-symbols-outlined text-[20px]">edit</span>
+                        </a>
+                        <a href="{{ url_for('excluir_professor', id=professor.id) }}" 
+                        onclick="return confirm('Tem certeza que deseja excluir este professor?')"
+                        class="p-2 rounded-lg hover:bg-error-container text-error transition-colors" title="Excluir">
+                            <span class="material-symbols-outlined text-[20px]">delete</span>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <!-- Footer com contagem -->
+    <footer class="px-8 py-5 bg-surface-container-low/30 flex justify-between items-center">
+        <p class="text-xs font-body text-outline">Mostrando <span class="font-bold text-on-surface" id="visibleCount">{{ professores|length }}</span> de <span class="font-bold text-on-surface">{{ professores|length }}</span> professores</p>
+    </footer>
+</div>
+
+<!-- Quick Stats -->
+<section class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-surface-container-low p-6 rounded-xl">
+        <span class="material-symbols-outlined text-primary mb-4">school</span>
+        <p class="text-[10px] font-label font-bold uppercase tracking-widest text-outline">Total de Professores</p>
+        <h3 class="font-headline text-3xl font-extrabold text-on-surface mt-2">{{ professores|length }}</h3>
+    </div>
+    <div class="bg-surface-container-low p-6 rounded-xl">
+        <span class="material-symbols-outlined text-secondary mb-4">trending_up</span>
+        <p class="text-[10px] font-label font-bold uppercase tracking-widest text-outline">Especialidades</p>
+        <h3 class="font-headline text-3xl font-extrabold text-on-surface mt-2">{{ professores|map(attribute='especialidade')|unique|list|length }}</h3>
+    </div>
+    <div class="bg-surface-container-low p-6 rounded-xl">
+        <span class="material-symbols-outlined text-tertiary mb-4">payments</span>
+        <p class="text-[10px] font-label font-bold uppercase tracking-widest text-outline">Média Salarial</p>
+        <h3 class="font-headline text-3xl font-extrabold text-on-surface mt-2">
+            R$ {{ "%.0f"|format(professores|sum(attribute='salario') / (professores|length) if professores else 0) }}
+        </h3>
+    </div>
+</section>
+
+<script>
+    // Filtros
+    const searchInput = document.getElementById('searchInput');
+    const especialidadeFilter = document.getElementById('especialidadeFilter');
+    const clearBtn = document.getElementById('clearFilters');
+    const rows = document.querySelectorAll('tbody tr');
+    const visibleCountSpan = document.getElementById('visibleCount');
+    
+    function filterTable() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const especialidadeValue = especialidadeFilter.value;
+        let visible = 0;
+        
+        rows.forEach(row => {
+            const name = row.querySelector('td:first-child .font-headline').textContent.toLowerCase();
+            const especialidade = row.getAttribute('data-especialidade');
+            
+            const matchesSearch = name.includes(searchTerm);
+            const matchesEspecialidade = !especialidadeValue || especialidade === especialidadeValue;
+            
+            if (matchesSearch && matchesEspecialidade) {
+                row.style.display = '';
+                visible++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        
+        if (visibleCountSpan) {
+            visibleCountSpan.textContent = visible;
+        }
+    }
+    
+    searchInput.addEventListener('keyup', filterTable);
+    especialidadeFilter.addEventListener('change', filterTable);
+    clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        especialidadeFilter.value = '';
+        filterTable();
+    });
+</script>
+{% endblock %}

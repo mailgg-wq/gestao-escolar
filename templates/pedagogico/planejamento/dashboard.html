@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block titulo %}Planejamento de Aulas{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-12">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Planejamento de Aulas</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElshadaiSys</span>
+            <span class="mx-2">/</span>
+            <span>Pedagógico</span>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">Planejamento BNCC</span>
+        </nav>
+    </div>
+    <a href="{{ url_for('planejamento_criar') }}" class="bg-gradient-to-br from-primary to-primary-container text-white px-8 py-3.5 rounded-xl font-bold flex items-center gap-2 editorial-shadow hover:scale-105 transition-all">
+        <span class="material-symbols-outlined">add</span>
+        Novo Planejamento
+    </a>
+</header>
+
+<!-- Filtros -->
+<div class="bg-surface-container-low rounded-xl p-6 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+            <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Ano Letivo</label>
+            <select id="filtroAno" class="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border-none">
+                <option value="">Todos</option>
+                <option value="2025">2025</option>
+                <option value="2026">2026</option>
+                <option value="2027">2027</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Bimestre</label>
+            <select id="filtroBimestre" class="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border-none">
+                <option value="">Todos</option>
+                <option value="1">1º Bimestre</option>
+                <option value="2">2º Bimestre</option>
+                <option value="3">3º Bimestre</option>
+                <option value="4">4º Bimestre</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Campo de Experiência</label>
+            <select id="filtroCampo" class="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border-none">
+                <option value="">Todos</option>
+                <option value="O EU, O OUTRO E O NÓS">O EU, O OUTRO E O NÓS</option>
+                <option value="CORPO, GESTOS E MOVIMENTOS">CORPO, GESTOS E MOVIMENTOS</option>
+                <option value="TRAÇOS, SONS, CORES E FORMAS">TRAÇOS, SONS, CORES E FORMAS</option>
+                <option value="ESCUTA, FALA, PENSAMENTO E IMAGINAÇÃO">ESCUTA, FALA, PENSAMENTO E IMAGINAÇÃO</option>
+                <option value="ESPAÇOS, TEMPOS, QUANTIDADES, RELAÇÕES E TRANSFORMAÇÕES">ESPAÇOS, TEMPOS, QUANTIDADES, RELAÇÕES E TRANSFORMAÇÕES</option>
+            </select>
+        </div>
+        <div class="flex items-end">
+            <button id="limparFiltros" class="w-full px-4 py-3 rounded-lg bg-surface-container-highest text-on-surface-variant hover:bg-primary-fixed transition-all">
+                Limpar Filtros
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Planejamentos -->
+<div class="space-y-4">
+    {% for planejamento in planejamentos %}
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden hover:shadow-md transition-all"
+         data-ano="{{ planejamento.ano }}" 
+         data-bimestre="{{ planejamento.bimestre }}"
+         data-campo="{{ planejamento.campo_experiencia }}">
+        <div class="p-6">
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-primary-fixed text-primary">
+                            {{ planejamento.campo_experiencia }}
+                        </span>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-surface-container-high">
+                            {{ planejamento.ano }} - {{ planejamento.bimestre }}º Bimestre
+                        </span>
+                    </div>
+                    <h3 class="font-headline text-xl font-bold text-on-surface mb-2">
+                        Planejamento - {{ planejamento.campo_experiencia[:50] }}
+                    </h3>
+                    <p class="text-sm text-outline mt-2 line-clamp-2">{{ planejamento.orientacoes_didaticas[:150] }}...</p>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                        {% for obj in planejamento.objetivos_lista[:3] %}
+                        <span class="text-xs bg-surface-container-low px-2 py-1 rounded-full">{{ obj.codigo }}</span>
+                        {% endfor %}
+                        {% if planejamento.objetivos_lista|length > 3 %}
+                        <span class="text-xs text-outline">+{{ planejamento.objetivos_lista|length - 3 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <a href="{{ url_for('planejamento_visualizar', id=planejamento.id) }}" 
+                       class="p-2 rounded-lg hover:bg-primary-fixed text-primary transition-colors" title="Visualizar">
+                        <span class="material-symbols-outlined">visibility</span>
+                    </a>
+                    <a href="{{ url_for('planejamento_editar', id=planejamento.id) }}" 
+                       class="p-2 rounded-lg hover:bg-primary-fixed text-primary transition-colors" title="Editar">
+                        <span class="material-symbols-outlined">edit</span>
+                    </a>
+                    <button onclick="confirmarExclusao({{ planejamento.id }}, '{{ planejamento.campo_experiencia }}')" 
+                            class="p-2 rounded-lg hover:bg-error-container text-error transition-colors" title="Excluir">
+                        <span class="material-symbols-outlined">delete</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow p-12 text-center">
+        <span class="material-symbols-outlined text-5xl text-outline mb-3">event_note</span>
+        <p class="text-outline">Nenhum planejamento cadastrado</p>
+        <a href="{{ url_for('planejamento_criar') }}" class="inline-block mt-4 text-primary hover:underline">
+            Criar primeiro planejamento
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Modal de Confirmação -->
+<div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl max-w-md w-full p-6">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="material-symbols-outlined text-error text-2xl">warning</span>
+            <h3 class="font-headline text-xl font-bold">Confirmar Exclusão</h3>
+        </div>
+        <p class="text-on-surface-variant mb-4">
+            Tem certeza que deseja excluir o planejamento <strong id="planejamentoNome"></strong>?
+        </p>
+        <div class="flex justify-end gap-3">
+            <button onclick="fecharModal()" class="px-4 py-2 rounded-lg border border-outline-variant">Cancelar</button>
+            <a id="confirmButton" href="#" class="px-4 py-2 rounded-lg bg-error text-white">Excluir</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    let modal = document.getElementById('confirmModal');
+    let confirmButton = document.getElementById('confirmButton');
+    let planejamentoNomeSpan = document.getElementById('planejamentoNome');
+    
+    function confirmarExclusao(id, nome) {
+        planejamentoNomeSpan.textContent = nome;
+        confirmButton.href = `/planejamento/excluir/${id}`;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+    
+    function fecharModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+    
+    // Fechar modal ao clicar fora
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            fecharModal();
+        }
+    });
+    
+    // Filtros
+    const filtroAno = document.getElementById('filtroAno');
+    const filtroBimestre = document.getElementById('filtroBimestre');
+    const filtroCampo = document.getElementById('filtroCampo');
+    const limparFiltros = document.getElementById('limparFiltros');
+    const cards = document.querySelectorAll('.bg-surface-container-lowest[data-ano]');
+    
+    function filtrar() {
+        const ano = filtroAno.value;
+        const bimestre = filtroBimestre.value;
+        const campo = filtroCampo.value;
+        
+        cards.forEach(card => {
+            let mostrar = true;
+            if (ano && card.getAttribute('data-ano') !== ano) mostrar = false;
+            if (bimestre && card.getAttribute('data-bimestre') !== bimestre) mostrar = false;
+            if (campo && card.getAttribute('data-campo') !== campo) mostrar = false;
+            card.style.display = mostrar ? '' : 'none';
+        });
+    }
+    
+    if (filtroAno) filtroAno.addEventListener('change', filtrar);
+    if (filtroBimestre) filtroBimestre.addEventListener('change', filtrar);
+    if (filtroCampo) filtroCampo.addEventListener('change', filtrar);
+    if (limparFiltros) {
+        limparFiltros.addEventListener('click', () => {
+            if (filtroAno) filtroAno.value = '';
+            if (filtroBimestre) filtroBimestre.value = '';
+            if (filtroCampo) filtroCampo.value = '';
+            filtrar();
+        });
+    }
+</script>
+
+<style>
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
+{% endblock %}

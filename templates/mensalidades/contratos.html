@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block titulo %}Contrato de Mensalidades - {{ aluno.nome }}{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-12">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Contrato de Mensalidades</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElshadaiSys</span>
+            <span class="mx-2">/</span>
+            <span>Mensalidades</span>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">Contrato {{ ano }}</span>
+        </nav>
+    </div>
+    <button onclick="window.print()" class="bg-primary text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+        <span class="material-symbols-outlined">print</span>
+        Imprimir Contrato
+    </button>
+</header>
+
+<div class="bg-white rounded-xl editorial-shadow overflow-hidden">
+    <div class="p-8">
+        <!-- Cabeçalho do Contrato -->
+        <div class="text-center mb-8">
+            <h2 class="text-2xl font-bold text-primary">CONTRATO DE PRESTAÇÃO DE SERVIÇOS EDUCACIONAIS</h2>
+            <p class="text-sm text-outline mt-2">Ano Letivo de {{ ano }}</p>
+        </div>
+        
+        <!-- Dados do Aluno -->
+        <div class="mb-8 p-6 bg-surface-container-low rounded-lg">
+            <h3 class="font-bold text-lg mb-4">Dados do Contratante</h3>
+            <div class="grid grid-cols-2 gap-4">
+                <div><span class="text-outline">Nome:</span> {{ aluno.nome }}</div>
+                <div><span class="text-outline">CPF:</span> {{ aluno.cpf }}</div>
+                <div><span class="text-outline">RG:</span> {{ aluno.rg or 'Não informado' }}</div>
+                <div><span class="text-outline">Telefone:</span> {{ aluno.telefone }}</div>
+                <div class="col-span-2"><span class="text-outline">Endereço:</span> {{ aluno.endereco }}, {{ aluno.numero }} - {{ aluno.bairro }}, {{ aluno.cidade }} - CEP: {{ aluno.cep }}</div>
+            </div>
+        </div>
+        
+        <!-- Tabela de Mensalidades -->
+        <div class="mb-8">
+            <h3 class="font-bold text-lg mb-4">Plano de Pagamento - {{ ano }}</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm border-collapse border border-outline-variant">
+                    <thead class="bg-surface-container-low">
+                        <tr>
+                            <th class="border border-outline-variant px-4 py-2 text-left">Mês</th>
+                            <th class="border border-outline-variant px-4 py-2 text-left">Vencimento</th>
+                            <th class="border border-outline-variant px-4 py-2 text-right">Valor</th>
+                            <th class="border border-outline-variant px-4 py-2 text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 
+                                       'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'] %}
+                        {% for mensalidade in mensalidades|sort(attribute='mes') %}
+                        <tr>
+                            <td class="border border-outline-variant px-4 py-2">{{ meses[mensalidade.mes - 1] }}</td>
+                            <td class="border border-outline-variant px-4 py-2">{{ mensalidade.data_vencimento }}</td>
+                            <td class="border border-outline-variant px-4 py-2 text-right">R$ {{ "%.2f"|format(mensalidade.valor) }}</td>
+                            <td class="border border-outline-variant px-4 py-2 text-center">
+                                {% if mensalidade.status.value == 'Pago' %}
+                                    <span class="text-success">✓ Pago em {{ mensalidade.data_pagamento }}</span>
+                                {% else %}
+                                    <span class="text-warning">⏳ Pendente</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="bg-surface-container-low">
+                        <tr>
+                            <td colspan="2" class="border border-outline-variant px-4 py-2 font-bold text-right">Totais:</td>
+                            <td class="border border-outline-variant px-4 py-2 text-right font-bold">R$ {{ "%.2f"|format(total_ano) }}</td>
+                            <td class="border border-outline-variant px-4 py-2"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="border border-outline-variant px-4 py-2 text-right">Valor Pago:</td>
+                            <td class="border border-outline-variant px-4 py-2 text-right text-success">R$ {{ "%.2f"|format(pago_ano) }}</td>
+                            <td class="border border-outline-variant px-4 py-2"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="border border-outline-variant px-4 py-2 text-right">Saldo Devedor:</td>
+                            <td class="border border-outline-variant px-4 py-2 text-right text-warning">R$ {{ "%.2f"|format(pendente_ano) }}</td>
+                            <td class="border border-outline-variant px-4 py-2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Cláusulas -->
+        <div class="text-xs text-outline space-y-2">
+            <p><strong>Cláusula 1ª:</strong> O pagamento deverá ser realizado até a data de vencimento.</p>
+            <p><strong>Cláusula 2ª:</strong> Após o vencimento, será aplicada multa de 2% e juros de 1% ao mês.</p>
+            <p><strong>Cláusula 3ª:</strong> O não pagamento por 3 meses consecutivos poderá acarretar na suspensão das atividades.</p>
+        </div>
+        
+        <!-- Assinaturas -->
+        <div class="mt-8 pt-8 border-t border-outline-variant">
+            <div class="grid grid-cols-2 gap-8">
+                <div class="text-center">
+                    <div class="border-t border-outline-variant pt-2 mt-8">
+                        <p class="text-xs">Assinatura do Responsável</p>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <div class="border-t border-outline-variant pt-2 mt-8">
+                        <p class="text-xs">Assinatura da Instituição</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        .sidebar, .top-bar, header, button, .no-print {
+            display: none !important;
+        }
+        .main-content {
+            margin-left: 0 !important;
+            padding: 20px !important;
+        }
+        body {
+            background: white;
+        }
+    }
+</style>
+{% endblock %}

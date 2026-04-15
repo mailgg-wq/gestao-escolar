@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block titulo %}Registrar Frequência{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-12">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Registrar Frequência</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElshadaiSys</span>
+            <span class="mx-2">/</span>
+            <span>Pedagógico</span>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">Frequência</span>
+        </nav>
+    </div>
+    <a href="{{ url_for('pedagogico_dashboard') }}" class="bg-surface-container-high text-on-surface-variant px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Voltar
+    </a>
+</header>
+
+<!-- Filtros -->
+<div class="bg-surface-container-low rounded-xl p-6 mb-8">
+    <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+            <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Turma</label>
+            <select name="turma_id" id="turma_id" class="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border-none">
+                <option value="">Selecione uma turma</option>
+                {% for turma in turmas %}
+                <option value="{{ turma.id }}" {% if request.args.get('turma_id')|int == turma.id %}selected{% endif %}>
+                    {{ turma.nome }} - {{ turma.serie }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Data</label>
+            <input type="date" name="data" value="{{ request.args.get('data', datetime.now().strftime('%Y-%m-%d')) }}"
+                   class="w-full px-4 py-3 rounded-lg bg-surface-container-lowest border-none">
+        </div>
+        <div class="flex items-end">
+            <button type="submit" class="px-4 py-3 rounded-lg bg-primary text-white font-bold">Carregar Turma</button>
+        </div>
+    </form>
+</div>
+
+{% if alunos %}
+<form method="POST" action="{{ url_for('salvar_frequencia') }}">
+    <input type="hidden" name="turma_id" value="{{ request.args.get('turma_id') }}">
+    <input type="hidden" name="data" value="{{ request.args.get('data', datetime.now().strftime('%Y-%m-%d')) }}">
+    
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+        <div class="px-8 py-5 bg-surface-container-low border-b border-surface-container">
+            <h3 class="font-headline text-xl font-bold text-on-surface">
+                Frequência - {{ request.args.get('data', datetime.now().strftime('%d/%m/%Y')) }}
+            </h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-surface-container-low/50">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-bold uppercase text-outline">Aluno</th>
+                        <th class="px-6 py-4 text-center text-xs font-bold uppercase text-outline">Status</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold uppercase text-outline">Justificativa</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-surface-container">
+                    {% for aluno in alunos %}
+                    <tr>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-sm text-primary">person</span>
+                                </div>
+                                <span class="font-medium">{{ aluno.nome }}</span>
+                            </div>
+                            <input type="hidden" name="aluno_id_{{ aluno.id }}" value="{{ aluno.id }}">
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <div class="flex gap-3 justify-center">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="presente_{{ aluno.id }}" value="presente" 
+                                           {% if frequencias.get(aluno.id, {}).get('presente', True) %}checked{% endif %}
+                                           class="w-4 h-4 text-green-600">
+                                    <span class="text-green-600">✓ Presente</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="presente_{{ aluno.id }}" value="falta"
+                                           {% if not frequencias.get(aluno.id, {}).get('presente', True) %}checked{% endif %}
+                                           class="w-4 h-4 text-red-600">
+                                    <span class="text-red-600">✗ Falta</span>
+                                </label>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <input type="text" name="justificativa_{{ aluno.id }}" 
+                                   value="{{ frequencias.get(aluno.id, {}).get('justificativa', '') }}"
+                                   placeholder="Justificativa (opcional)"
+                                   class="w-full px-3 py-2 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="flex justify-end mt-8">
+        <button type="submit" class="px-8 py-3 rounded-xl bg-gradient-to-br from-primary to-primary-container text-white font-bold flex items-center gap-2 editorial-shadow hover:scale-105 transition-all">
+            <span class="material-symbols-outlined">save</span>
+            Salvar Frequência
+        </button>
+    </div>
+</form>
+{% endif %}
+
+<script>
+    document.getElementById('turma_id')?.addEventListener('change', function() {
+        if (this.value) {
+            this.form.submit();
+        }
+    });
+</script>
+{% endblock %}

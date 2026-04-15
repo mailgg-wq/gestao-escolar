@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block titulo %}Planejamento de Aulas{% endblock %}
+
+{% block styles %}
+<style>
+    .checkbox-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 8px;
+    }
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: #f3f4f6;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .checkbox-item:hover {
+        background: #e0e7ff;
+    }
+    .checkbox-item input:checked + span {
+        font-weight: bold;
+        color: #2563eb;
+    }
+    .checkbox-item input {
+        width: 18px;
+        height: 18px;
+    }
+    .checkbox-item span {
+        font-size: 14px;
+    }
+    .badge-bimestre {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+    .badge-introduzir { background: #dbeafe; color: #1e40af; }
+    .badge-aprofundar { background: #dcfce7; color: #166534; }
+    .badge-consolidar { background: #fef3c7; color: #92400e; }
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="flex justify-between items-end mb-12">
+    <div>
+        <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight mb-2">Planejamento de Aulas</h1>
+        <nav class="flex text-xs font-label uppercase tracking-widest text-outline">
+            <span>ElshadaiSys</span>
+            <span class="mx-2">/</span>
+            <span>Pedagógico</span>
+            <span class="mx-2">/</span>
+            <span class="text-primary font-bold">Planejamento</span>
+        </nav>
+    </div>
+    <a href="{{ url_for('planejamento_listar') }}" class="bg-surface-container-high text-on-surface-variant px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Voltar
+    </a>
+</header>
+
+<form method="POST" action="{{ url_for('planejamento_criar') }}" class="space-y-8" id="planejamentoForm">
+    <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
+        <div class="p-8 space-y-6">
+            <!-- Informações Básicas -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Turma *</label>
+                    <select name="turma_id" required class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none">
+                        <option value="">Selecione a turma</option>
+                        {% for turma in turmas %}
+                        <option value="{{ turma.id }}">{{ turma.nome }} - {{ turma.serie }} ({{ turma.turno }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Ano Letivo *</label>
+                    <select name="ano" required class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none">
+                        <option value="2025">2025</option>
+                        <option value="2026">2026</option>
+                        <option value="2027">2027</option>
+                        <option value="2028">2028</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Bimestre *</label>
+                    <select name="bimestre" required id="bimestre" class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none">
+                        <option value="1">1º Bimestre</option>
+                        <option value="2">2º Bimestre</option>
+                        <option value="3">3º Bimestre</option>
+                        <option value="4">4º Bimestre</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Campo de Experiência -->
+            <div>
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Campo de Experiência *</label>
+                <select name="campo_experiencia" id="campoExperiencia" required class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none">
+                    <option value="">Selecione o campo de experiência</option>
+                    {% for campo in campos_bncc %}
+                    <option value="{{ campo.nome }}" data-sigla="{{ campo.sigla }}">{{ campo.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Direitos de Aprendizagem -->
+            <div>
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Direitos de Aprendizagem *</label>
+                <div class="checkbox-group" id="direitosGroup">
+                    {% for direito in direitos_bncc %}
+                    <label class="checkbox-item">
+                        <input type="checkbox" name="direitos" value="{{ direito.nome }}">
+                        <span class="font-medium">{{ direito.nome }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Objetivos de Aprendizagem (BNCC) -->
+            <div>
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Objetivos de Aprendizagem (BNCC) *</label>
+                <div id="objetivosContainer" class="space-y-3">
+                    <div class="text-sm text-outline p-4 bg-surface-container-low rounded-lg">
+                        Selecione primeiro o Campo de Experiência para carregar os objetivos
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orientações Didáticas -->
+            <div>
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Orientações Didáticas *</label>
+                <textarea name="orientacoes_didaticas" rows="6" required
+                          class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20"
+                          placeholder="Descreva as orientações didáticas para este planejamento..."></textarea>
+            </div>
+
+            <!-- Experiências Propostas -->
+            <div>
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Experiências Propostas *</label>
+                <textarea name="experiencias_propostas" rows="6" required
+                          class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20"
+                          placeholder="Liste as experiências propostas para os alunos..."></textarea>
+            </div>
+
+            <!-- Desenvolvimento por Bimestre -->
+            <div>
+                <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Desenvolvimento</label>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="border rounded-lg p-4">
+                        <h4 class="font-bold mb-3">1º Bimestre</h4>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-2"><input type="checkbox" name="dev_1_I"> Introduzir (I)</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" name="dev_1_A"> Aprofundar (A)</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" name="dev_1_C"> Consolidar (C)</label>
+                        </div>
+                    </div>
+                    <div class="border rounded-lg p-4">
+                        <h4 class="font-bold mb-3">2º Bimestre</h4>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-2"><input type="checkbox" name="dev_2_I"> Introduzir (I)</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" name="dev_2_A"> Aprofundar (A)</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" name="dev_2_C"> Consolidar (C)</label>
+                        </div>
+                    </div>
+                    <div class="border rounded-lg p-4">
+                        <h4 class="font-bold mb-3">3º Bimestre</h4>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-2"><input type="checkbox" name="dev_3_I"> Introduzir (I)</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" name="dev_3_A"> Aprofundar (A)</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" name="dev_3_C"> Consolidar (C)</label>
+                        </div>
+                    </div>
+                    <div class="border rounded-lg p-4">
+                        <h4 class="font-bold mb-3">4º Bimestre</h4>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-2"><input type="checkbox" name="dev_4_I"> Introduzir (I)</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" name="dev_4_A"> Aprofundar (A)</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" name="dev_4_C"> Consolidar (C)</label>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-xs text-outline mt-2">Marque como o conteúdo será desenvolvido em cada bimestre</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex justify-end gap-4">
+        <a href="{{ url_for('planejamento_listar') }}" class="px-8 py-3 rounded-xl border border-outline-variant font-bold">Cancelar</a>
+        <button type="submit" class="px-8 py-3 rounded-xl bg-primary text-white font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined">save</span>
+            Salvar Planejamento
+        </button>
+    </div>
+</form>
+
+<script>
+    const campoExperiencia = document.getElementById('campoExperiencia');
+    const objetivosContainer = document.getElementById('objetivosContainer');
+    const faixaEtaria = '2-3'; // Crianças bem pequenas (2 anos)
+
+    // Carregar objetivos quando selecionar o campo
+    campoExperiencia.addEventListener('change', async function() {
+        const selectedOption = this.options[this.selectedIndex];
+        const sigla = selectedOption.getAttribute('data-sigla');
+        
+        if (!sigla) {
+            objetivosContainer.innerHTML = '<div class="text-sm text-outline p-4 bg-surface-container-low rounded-lg">Selecione um campo de experiência</div>';
+            return;
+        }
+
+        objetivosContainer.innerHTML = '<div class="text-sm text-outline p-4 bg-surface-container-low rounded-lg">Carregando objetivos...</div>';
+
+        try {
+            const response = await fetch(`/api/bncc/objetivos/${sigla}/${faixaEtaria}`);
+            const objetivos = await response.json();
+            
+            if (objetivos.length === 0) {
+                objetivosContainer.innerHTML = '<div class="text-sm text-outline p-4 bg-surface-container-low rounded-lg">Nenhum objetivo encontrado para este campo</div>';
+                return;
+            }
+
+            let html = '<div class="space-y-2">';
+            objetivos.forEach(obj => {
+                html += `
+                    <label class="flex items-start gap-3 p-3 bg-surface-container-low rounded-lg hover:bg-surface-container transition-all cursor-pointer">
+                        <input type="checkbox" name="objetivos" value="${obj.codigo}" class="mt-1">
+                        <div>
+                            <span class="font-mono text-xs text-primary">${obj.codigo}</span>
+                            <p class="text-sm">${obj.descricao}</p>
+                        </div>
+                    </label>
+                `;
+            });
+            html += '</div>';
+            objetivosContainer.innerHTML = html;
+        } catch (error) {
+            console.error('Erro ao carregar objetivos:', error);
+            objetivosContainer.innerHTML = '<div class="text-sm text-error p-4 bg-red-50 rounded-lg">Erro ao carregar objetivos</div>';
+        }
+    });
+</script>
+{% endblock %}
