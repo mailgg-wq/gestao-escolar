@@ -129,6 +129,7 @@
 
             <!-- Form -->
 <form action="/login" class="space-y-6" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <div>
 <label class="block text-[11px] uppercase tracking-widest font-bold text-on-surface-variant mb-2 ml-1" for="email">Email</label>
 <div class="relative group">

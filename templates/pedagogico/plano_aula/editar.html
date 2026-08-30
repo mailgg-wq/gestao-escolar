@@ -53,6 +53,7 @@
 </header>
 
 <form method="POST" action="{{ url_for('plano_aula_editar', id=plano.id) }}" class="space-y-8">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
         <div class="p-8 space-y-6">
 

@@ -23,6 +23,7 @@
 <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
     <div class="p-8 max-w-2xl mx-auto">
         <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="space-y-6">
                 <div>
                     <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Aluno *</label>

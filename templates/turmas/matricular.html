@@ -35,6 +35,7 @@
         </div>
         
         <form method="POST" action="{{ url_for('matricular_aluno', turma_id=turma.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-group mb-6">
                 <label class="block text-[10px] font-label font-bold uppercase tracking-widest text-outline mb-2">Selecione o Aluno</label>
                 <select name="aluno_id" required class="w-full px-4 py-3 rounded-lg bg-surface-container-low border-none focus:ring-2 focus:ring-primary/20">

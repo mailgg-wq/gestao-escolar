@@ -59,6 +59,7 @@
                                 {% if f.ativo %}
                                 <form method="POST" action="{{ url_for('desativar_fornecedor', id=f.id) }}"
                                       onsubmit="return confirm('Desativar {{ f.nome }}?')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit"
                                             class="p-2 rounded-lg hover:bg-red-50 text-on-surface-variant hover:text-red-600 transition-colors"
                                             title="Desativar">

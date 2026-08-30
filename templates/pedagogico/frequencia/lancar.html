@@ -47,6 +47,7 @@
 
 {% if alunos %}
 <form method="POST" action="{{ url_for('salvar_frequencia') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="turma_id" value="{{ request.args.get('turma_id') }}">
     <input type="hidden" name="data" value="{{ request.args.get('data', datetime.now().strftime('%Y-%m-%d')) }}">
     

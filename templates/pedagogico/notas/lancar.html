@@ -68,6 +68,7 @@
 
 {% if alunos %}
 <form method="POST" action="{{ url_for('salvar_notas') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="turma_id" value="{{ request.args.get('turma_id') }}">
     <input type="hidden" name="disciplina_id" value="{{ request.args.get('disciplina_id') }}">
     <input type="hidden" name="bimestre" value="{{ request.args.get('bimestre') }}">

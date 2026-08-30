@@ -66,6 +66,7 @@
     </div>
     <div class="flex gap-3">
         <form action="{{ url_for('carregar_feriados_automaticos') }}" method="POST" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="bg-green-600 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-green-700 transition-all">
                 <span class="material-symbols-outlined">auto_awesome</span>
                 Carregar Feriados

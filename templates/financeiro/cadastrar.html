@@ -60,6 +60,7 @@
 </div>
 
 <form method="POST" action="{{ url_for('cadastrar_lancamento') }}" enctype="multipart/form-data" id="form-lancamento">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <input type="hidden" name="tipo" id="tipo" value="Receita">
 <input type="hidden" name="mensalidade_id" id="mensalidade_id" value="">
 

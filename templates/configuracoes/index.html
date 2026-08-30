@@ -36,6 +36,7 @@
 <!-- ===== ABA ESCOLA ===== -->
 <div id="aba-escola" class="aba-content">
     <form method="POST" action="{{ url_for('salvar_config_escola') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="bg-surface-container-lowest rounded-2xl editorial-shadow overflow-hidden">
 
             <!-- Logo -->
@@ -273,6 +274,7 @@
                     </span>
                     <form method="POST" action="{{ url_for('excluir_conta_bancaria', id=conta.id) }}"
                           onsubmit="return confirm('Excluir esta conta bancária?')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-all">
                             <span class="material-symbols-outlined text-base">delete</span>
                         </button>
@@ -291,6 +293,7 @@
             <h3 class="font-headline text-lg font-bold text-on-surface">Nova Conta Bancária</h3>
         </div>
         <form method="POST" action="{{ url_for('salvar_conta_bancaria') }}" class="p-8">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div>
                     <label class="block text-[10px] font-bold uppercase tracking-widest text-outline mb-2">Banco *</label>
@@ -373,6 +376,7 @@
                     </span>
                     <form method="POST" action="{{ url_for('excluir_diretor', id=dir.id) }}"
                           onsubmit="return confirm('Excluir este diretor?')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="p-2 rounded-lg text-red-500 hover:bg-red-50 transition-all">
                             <span class="material-symbols-outlined text-base">delete</span>
                         </button>
@@ -392,6 +396,7 @@
         </div>
 
         <form method="POST" action="{{ url_for('salvar_diretor') }}" class="divide-y divide-surface-container">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <!-- Dados pessoais -->
             <div class="p-8">

@@ -24,6 +24,7 @@
 </header>
 
 <form method="POST" action="{{ url_for('editar_lancamento', id=lancamento.id) }}" enctype="multipart/form-data" class="space-y-8">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
 
@@ -290,6 +291,7 @@
             <!-- Botão Excluir -->
             <form method="POST" action="{{ url_for('excluir_lancamento', id=lancamento.id) }}"
                   onsubmit="return confirm('Confirma a exclusão deste lançamento? Esta ação não pode ser desfeita.')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit"
                         class="px-6 py-3 rounded-xl border border-red-200 text-red-600 font-headline font-bold hover:bg-red-50 transition-all flex items-center gap-2">
                     <span class="material-symbols-outlined">delete</span>

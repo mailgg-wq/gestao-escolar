@@ -21,6 +21,7 @@
 </header>
 
 <form method="POST" action="{{ url_for('editar_turma', id=turma.id) }}" class="space-y-8">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
         <div class="p-8 space-y-6">
             <!-- Nome e Série -->

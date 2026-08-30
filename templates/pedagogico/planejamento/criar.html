@@ -68,6 +68,7 @@
 </header>
 
 <form method="POST" action="{{ url_for('planejamento_criar') }}" class="space-y-8" id="planejamentoForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">
         <div class="p-8 space-y-6">
             <!-- Informações Básicas -->

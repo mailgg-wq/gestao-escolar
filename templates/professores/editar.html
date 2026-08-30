@@ -21,6 +21,7 @@ Copy
 </header>
  
 <form method="POST" action="{{ url_for('editar_professor', id=professor.id) }}" enctype="multipart/form-data" class="space-y-8">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
  
     <!-- ==================== DADOS PESSOAIS ==================== -->
     <div class="bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden">

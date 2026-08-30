@@ -89,6 +89,7 @@
             </button>
         </div>
         <form method="POST" action="{{ url_for('criar_usuario') }}" class="p-6 space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div>
                 <label class="block text-sm font-medium mb-1">Nome *</label>
                 <input type="text" name="nome" required class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-primary">
@@ -130,6 +131,7 @@
             </button>
         </div>
         <form method="POST" action="{{ url_for('editar_usuario') }}" class="p-6 space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="usuario_id" id="edit_usuario_id">
             <div>
                 <label class="block text-sm font-medium mb-1">Nome *</label>
@@ -171,6 +173,7 @@
             </button>
         </div>
         <form method="POST" action="{{ url_for('resetar_senha') }}" class="p-6 space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="usuario_id" id="reset_usuario_id">
             <p>Resetar senha do usuário: <strong id="reset_usuario_nome"></strong></p>
             <div>

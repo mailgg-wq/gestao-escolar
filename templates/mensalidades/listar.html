@@ -137,6 +137,7 @@
                     <td class="px-6 py-4 text-center whitespace-nowrap">
                         {% if mensalidade.status.value != 'Pago' %}
                         <form method="POST" action="{{ url_for('pagar_mensalidade', id=mensalidade.id) }}" style="display: inline;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="valor_pago" value="{{ mensalidade.valor }}">
                             <button type="submit" class="text-primary hover:underline text-sm font-medium" onclick="return confirm('Registrar pagamento?')">
                                 Registrar Pagamento

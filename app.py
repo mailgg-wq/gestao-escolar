@@ -11,10 +11,12 @@ from werkzeug.utils import secure_filename
 from flask import session
 from functools import wraps
 from flask import session, redirect, url_for, flash
+from flask_wtf.csrf import CSRFProtect
 
 
 app = Flask(__name__)
-app.secret_key = 'sua_chave_secreta_escolar_2024'
+app.secret_key = os.environ.get('SECRET_KEY', 'sua_chave_secreta_escolar_2024')
+csrf = CSRFProtect(app)
 
 @app.context_processor
 def inject_escola():
@@ -111,7 +113,7 @@ def alterar_senha():
     # Verificar senha atual
     conn = get_conn()
     c = conn.cursor()
-    c.execute("SELECT senha_hash FROM usuarios WHERE id = %s", (session['usuario_id'],))
+    c.execute("SELECT senha_hash FROM usuarios WHERE id = ?", (session['usuario_id'],))
     usuario = c.fetchone()
     
     if not check_password_hash(usuario[0], senha_atual):
@@ -120,7 +122,7 @@ def alterar_senha():
     
     # Atualizar senha
     nova_hash = generate_password_hash(nova_senha)
-    c.execute("UPDATE usuarios SET senha_hash = %s WHERE id = %s", (nova_hash, session['usuario_id']))
+    c.execute("UPDATE usuarios SET senha_hash = ? WHERE id = ?", (nova_hash, session['usuario_id']))
     conn.commit()
     conn.close()
     
@@ -459,6 +461,7 @@ def index():
                           nome_mes=nome_mes)
 
 @app.route('/uploads/<path:filename>')
+@login_required
 def uploaded_file(filename):
     """Servir arquivos de upload"""
     return send_from_directory('uploads', filename)
@@ -494,28 +497,15 @@ def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 @app.route('/alunos')
+@login_required
 def listar_alunos():
     filtro = request.args.get('status', '')
     alunos = db.listar_alunos(filtro=filtro)
     turmas = db.listar_turmas()
-    return render_template('alunos/listar.html', alunos=alunos, turmas=turmas) 
-
-def listar_alunos(self, filtro=""):
-    conn = get_conn()
-    c = conn.cursor()
-
-    if filtro == "ativo":
-        c.execute("SELECT * FROM alunos WHERE ativo = 1 ORDER BY nome")
-    elif filtro == "inativo":
-        c.execute("SELECT * FROM alunos WHERE ativo = 0 ORDER BY nome")
-    else:
-        c.execute("SELECT * FROM alunos ORDER BY nome")
-
-    rows = c.fetchall()
-    conn.close()
-    return [self._row_to_aluno(r) for r in rows]
+    return render_template('alunos/listar.html', alunos=alunos, turmas=turmas)
 
 @app.route('/alunos/cadastrar', methods=['GET', 'POST'])
+@login_required
 def cadastrar_aluno():
     if request.method == 'POST':
         aluno = Aluno(
@@ -592,6 +582,7 @@ def cadastrar_aluno():
     return render_template('alunos/cadastrar.html', turmas=turmas, datetime=datetime)
 
 @app.route('/alunos/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
 def editar_aluno(id):
     aluno = db.buscar_aluno(id)
     if not aluno:
@@ -670,6 +661,7 @@ def editar_aluno(id):
                            datetime=datetime)
 
 @app.route('/alunos/ficha/<int:id>')
+@login_required
 def ficha_aluno(id):
     aluno = db.buscar_aluno(id)
     if not aluno:
@@ -689,6 +681,7 @@ def ficha_aluno(id):
                            StatusMensalidade=StatusMensalidade)
 
 @app.route('/alunos/inativar/<int:id>')
+@login_required
 def inativar_aluno(id):
     """Inativar aluno (não excluir, apenas desativar)"""
     aluno = db.buscar_aluno(id)
@@ -708,11 +701,13 @@ def inativar_aluno(id):
     return redirect(request.referrer or url_for('ficha_aluno', id=id))
 
 @app.route('/alunos/reativar/<int:id>')
+@login_required
 def reativar_aluno(id):
     """Reativar aluno inativo"""
     return inativar_aluno(id)  # Reutiliza a mesma função
 
 @app.route('/alunos/excluir/<int:id>')
+@login_required
 def excluir_aluno(id):
     """Excluir aluno"""
     db.excluir_aluno(id)
@@ -720,6 +715,7 @@ def excluir_aluno(id):
     return redirect(url_for('listar_alunos'))
 
 @app.route('/alunos/documentos/<int:id>')
+@login_required
 def visualizar_documentos(id):
     """Visualizar documentos do aluno"""
     aluno = db.buscar_aluno(id)
@@ -747,6 +743,7 @@ def listar_professores():
     return render_template('professores/listar.html', professores=professores)
 
 @app.route('/professores/cadastrar', methods=['GET', 'POST'])
+@login_required
 def cadastrar_professor():
     if request.method == 'POST':
         professor = Professor(
@@ -809,6 +806,7 @@ def cadastrar_professor():
 
 
 @app.route('/professores/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
 def editar_professor(id):
     professor = db.buscar_professor(id)
     if not professor:
@@ -868,6 +866,7 @@ def editar_professor(id):
     return render_template('professores/editar.html', professor=professor)
 
 @app.route('/professores/ficha/<int:id>')
+@login_required
 def ficha_professor(id):
     """Visualizar ficha completa do professor"""
     professor = db.buscar_professor(id)
@@ -879,6 +878,7 @@ def ficha_professor(id):
     return render_template('professores/ficha.html', professor=professor, turmas=turmas)
 
 @app.route('/professores/excluir/<int:id>')
+@login_required
 def excluir_professor(id):
     db.excluir_professor(id)
     flash('Professor excluído com sucesso!', 'success')
@@ -894,6 +894,7 @@ def listar_turmas():
     return render_template('turmas/listar.html', turmas=turmas, professores=professores)
 
 @app.route('/turmas/excluir/<int:id>')
+@login_required
 def excluir_turma(id):
     """Excluir turma"""
     turma = db.buscar_turma(id)
@@ -915,6 +916,7 @@ def excluir_turma(id):
     return redirect(url_for('listar_turmas'))
 
 @app.route('/turmas/matricular/<int:turma_id>', methods=['GET', 'POST'])
+@login_required
 def matricular_aluno(turma_id):
     """Matricular aluno em turma"""
     turma = db.buscar_turma(turma_id)
@@ -931,6 +933,7 @@ def matricular_aluno(turma_id):
     return render_template('turmas/matricular.html', turma=turma, alunos=alunos_disponiveis)
 
 @app.route('/turmas/remover-aluno/<int:turma_id>/<int:aluno_id>')
+@login_required
 def remover_aluno_turma(turma_id, aluno_id):
     """Remover aluno de uma turma"""
     if db.remover_aluno_da_turma(turma_id, aluno_id):
@@ -942,6 +945,7 @@ def remover_aluno_turma(turma_id, aluno_id):
     return redirect(request.referrer or url_for('ficha_turma', id=turma_id))
 
 @app.route('/turmas/cadastrar', methods=['GET', 'POST'])
+@login_required
 def cadastrar_turma():
     """Cadastrar nova turma"""
     if request.method == 'POST':
@@ -963,6 +967,7 @@ def cadastrar_turma():
     return render_template('turmas/cadastrar.html', professores=professores, datetime=datetime)
 
 @app.route('/turmas/ficha/<int:id>')
+@login_required
 def ficha_turma(id):
     turma = db.buscar_turma(id)
     if not turma:
@@ -974,6 +979,7 @@ def ficha_turma(id):
     return render_template('turmas/ficha.html', turma=turma, professores=professores, alunos=alunos)
 
 @app.route('/turmas/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
 def editar_turma(id):
     turma = db.buscar_turma(id)
     if not turma:
@@ -1003,6 +1009,7 @@ def pedagogico_dashboard():
     return render_template('pedagogico/dashboard.html')
 
 @app.route('/pedagogico/notas/lancar')
+@login_required
 def lancar_notas():
     """Lançar notas"""
     turmas = db.listar_turmas()
@@ -1032,6 +1039,7 @@ def lancar_notas():
                           notas=notas)
 
 @app.route('/pedagogico/notas/salvar', methods=['POST'])
+@login_required
 def salvar_notas():
     """Salvar notas dos alunos"""
     turma_id = request.form.get('turma_id', type=int)
@@ -1053,6 +1061,7 @@ def salvar_notas():
     return redirect(url_for('lancar_notas'))
 
 @app.route('/pedagogico/frequencia/lancar')
+@login_required
 def lancar_frequencia():
     """Lançar frequência"""
     turmas = db.listar_turmas()
@@ -1072,12 +1081,14 @@ def lancar_frequencia():
                           datetime=datetime)
 
 @app.route('/pedagogico/frequencia/salvar', methods=['POST'])
+@login_required
 def salvar_frequencia():
     """Salvar frequência"""
     flash('Frequência registrada com sucesso!', 'success')
     return redirect(request.referrer or url_for('lancar_frequencia'))
 
 @app.route('/relatorios/boletim')
+@login_required
 def relatorio_boletim():
     aluno_id = request.args.get('aluno_id', type=int)
     ano = request.args.get('ano', 2026)
@@ -1094,6 +1105,7 @@ def relatorio_boletim():
     )
 
 @app.route('/pedagogico/boletim')
+@login_required
 def boletim_geral():
     """Boletim escolar"""
     alunos = db.listar_alunos()
@@ -1133,21 +1145,25 @@ def boletim_geral():
                           datetime=datetime)
 
 @app.route('/pedagogico/planejamento/aulas')
+@login_required
 def planejar_aulas():
     """Planejamento de aulas"""
     return render_template('pedagogico/planejamento/aulas.html')
 
 @app.route('/pedagogico/relatorios')
+@login_required
 def relatorios_pedagogicos():
     """Relatórios pedagógicos"""
     return render_template('pedagogico/relatorios/dashboard.html')
 
 @app.route('/relatorios/modelo')
+@login_required
 def relatorio_modelo():
     """Modelo de relatório para impressão"""
     return render_template('relatorios/modelo.html', datetime=datetime)
 
 @app.route('/pedagogico/boletim/imprimir/<int:aluno_id>/<int:ano>')
+@login_required
 def boletim_imprimir(aluno_id, ano):
     """Versão do boletim para impressão em A5"""
     from datetime import datetime
@@ -1188,6 +1204,7 @@ def boletim_imprimir(aluno_id, ano):
                           datetime=datetime)
 
 @app.route('/relatorios/alunos-a4')
+@login_required
 def relatorio_alunos_a4():
     """Relatório de alunos em formato A4"""
     alunos = db.listar_alunos()
@@ -1234,6 +1251,7 @@ def relatorio_alunos_a4():
 # ==================== ROTAS DE MENSALIDADES ====================
 
 @app.route('/mensalidades/contrato/<int:aluno_id>/<int:ano>')
+@login_required
 def contrato_mensalidades(aluno_id, ano):
     """Visualizar contrato de mensalidades do aluno"""
     aluno = db.buscar_aluno(aluno_id)
@@ -1257,6 +1275,7 @@ def contrato_mensalidades(aluno_id, ano):
                           datetime=datetime)
 
 @app.route('/mensalidades/pagar/<int:id>', methods=['POST'])
+@login_required
 def pagar_mensalidade(id):
     """Registrar pagamento de mensalidade"""
     valor_pago = float(request.form['valor_pago'])
@@ -1278,6 +1297,7 @@ def listar_mensalidades():
     return render_template('mensalidades/listar.html', mensalidades=mensalidades, alunos_dict=alunos_dict, datetime=datetime)
 
 @app.route('/mensalidades/lancar', methods=['GET', 'POST'])
+@login_required
 def lancar_mensalidade():
     """Lançar mensalidade individual"""
     if request.method == 'POST':
@@ -1297,6 +1317,7 @@ def lancar_mensalidade():
     return render_template('mensalidades/lancar.html', alunos=alunos, datetime=datetime)
 
 @app.route('/mensalidades/gerar-anuais', methods=['GET', 'POST'])
+@login_required
 def gerar_mensalidades_anuais():
     """Gerar mensalidades anuais para alunos selecionados"""
     if request.method == 'POST':
@@ -1334,6 +1355,7 @@ def gerar_mensalidades_anuais():
     return render_template('mensalidades/gerar_anuais.html', alunos=alunos, datetime=datetime)
 
 @app.route('/api/aluno/<int:aluno_id>/mensalidades-abertas')
+@login_required
 def api_mensalidades_abertas(aluno_id):
     conn = get_conn()
     c = conn.cursor()
@@ -1453,6 +1475,7 @@ def dashboard_financeiro():
 # CADASTRAR LANÇAMENTO
 # ─────────────────────────────────────────────────────────────
 @app.route('/financeiro/cadastrar', methods=['GET', 'POST'])
+@login_required
 def cadastrar_lancamento():
     if request.method == 'POST':
         tipo = request.form['tipo']
@@ -1534,6 +1557,7 @@ def cadastrar_lancamento():
     )
 
 @app.route('/financeiro/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
 def editar_lancamento(id):
     lancamento = db.buscar_lancamento(id)
     if not lancamento:
@@ -1590,6 +1614,7 @@ def editar_lancamento(id):
                           datetime=datetime)
 
 @app.route('/financeiro/lancamento/<int:id>')
+@login_required
 def detalhar_lancamento(id):
     """Exibe detalhes completos de um lançamento"""
     lancamento = db.buscar_lancamento(id)
@@ -1629,6 +1654,21 @@ def detalhar_lancamento(id):
             conta = c
             break
 
+    # ── Histórico de folha de pagamento (se for salário) ─────
+    eh_salario = (
+        lancamento.tipo == 'Despesa' and
+        any(p in (lancamento.descricao or '').lower()
+            for p in ['salário', 'salario', 'professor', 'funcionário', 'funcionario'])
+    )
+    salarios_professor = []
+    if eh_salario:
+        todos_lancs = db.listar_lancamentos()
+        salarios_professor = [
+            l for l in todos_lancs
+            if l.conta_id == lancamento.conta_id and l.tipo == 'Despesa'
+        ]
+        salarios_professor.sort(key=lambda l: l.data, reverse=True)
+
     return render_template(
         'financeiro/detalhar.html',
         lancamento=lancamento,
@@ -1637,85 +1677,12 @@ def detalhar_lancamento(id):
         professor=professor,
         fornecedor=fornecedor,
         conta=conta,
-    )
-    
-def atualizar_lancamento(self, lancamento):
-    """Atualizar lançamento financeiro"""
-    conn = get_conn()
-    c = conn.cursor()
-    c.execute("""
-        UPDATE lancamentos SET
-            data = ?, tipo = ?, valor = ?, conta_id = ?, descricao = ?,
-            forma_pagamento = ?, tipo_documento = ?, numero_documento = ?,
-            status = ?, data_vencimento = ?, data_pagamento = ?,
-            observacao = ?, caminho_documento = ?,
-            aluno_id = ?, fornecedor_id = ?, professor_id = ?
-        WHERE id = ?
-    """, (
-        lancamento.data, lancamento.tipo, lancamento.valor, lancamento.conta_id,
-        lancamento.descricao, lancamento.forma_pagamento, lancamento.tipo_documento,
-        lancamento.numero_documento, lancamento.status, lancamento.data_vencimento,
-        lancamento.data_pagamento, lancamento.observacao, lancamento.caminho_documento,
-        lancamento.aluno_id, lancamento.fornecedor_id, lancamento.professor_id,
-        lancamento.id
-    ))
-    conn.commit()
-    conn.close()
-    return True
-
-    # ── Aluno vinculado ──────────────────────────────────────
-    aluno = None
-    mensalidades_aluno = []
-    if lancamento.aluno_id:
-        aluno = db.buscar_aluno(lancamento.aluno_id)
-        if aluno:
-            # Todas as mensalidades do aluno para consulta rápida
-            todas_mens = db.listar_mensalidades()
-            mensalidades_aluno = [
-                m for m in todas_mens
-                if str(m.aluno_id) == str(lancamento.aluno_id)
-            ]
-            mensalidades_aluno.sort(
-                key=lambda m: (m.ano, m.mes), reverse=True
-            )
-
-    professor = None
-    salarios_professor = []
-    todos_lancs = db.listar_lancamentos()
-
-    # Detecta se é salário de professor pelo plano de contas ou descrição
-    eh_salario = (
-        lancamento.tipo == 'Despesa' and
-        any(p in (lancamento.descricao or '').lower()
-            for p in ['salário', 'salario', 'professor', 'funcionário', 'funcionario'])
-    )
-
-    if eh_salario:
-        # Busca lançamentos similares (mesmo conta_id = folha de pagamento)
-        salarios_professor = [
-            l for l in todos_lancs
-            if l.conta_id == lancamento.conta_id and l.tipo == 'Despesa'
-        ]
-        salarios_professor.sort(key=lambda l: l.data, reverse=True)
-
-    # ── Conta do plano de contas ─────────────────────────────
-    conta = next(
-    (c for c in db.plano_contas if c['id'] == lancamento.conta_id),
-    None
-    )
-
-    return render_template(
-        'financeiro/detalhar.html',
-        lancamento         = lancamento,
-        aluno              = aluno,
-        mensalidades_aluno = mensalidades_aluno,
-        professor          = professor,
-        salarios_professor = salarios_professor,
-        eh_salario         = eh_salario,
-        conta              = conta,
+        eh_salario=eh_salario,
+        salarios_professor=salarios_professor,
     )
 
 @app.route('/financeiro/excluir/<int:id>', methods=['POST'])
+@login_required
 def excluir_lancamento(id):
     """Exclui um lançamento financeiro"""
     lancamento = db.buscar_lancamento(id)
@@ -1732,6 +1699,7 @@ def excluir_lancamento(id):
 # ==================== ROTAS DE RELATÓRIOS ====================
 
 @app.route('/relatorios/financeiro')
+@login_required
 def relatorio_financeiro():
     """Relatório financeiro geral com totais por conta"""
     from datetime import datetime
@@ -1834,11 +1802,13 @@ def relatorio_dashboard():
     return render_template('relatorios/dashboard.html')
 
 @app.route('/relatorios/exportar')
+@login_required
 def relatorio_exportar():
     """Exportar dados"""
     return render_template('relatorios/exportar.html')
 
 @app.route('/relatorios/alunos')
+@login_required
 def relatorio_alunos():
     from datetime import datetime
     
@@ -1864,6 +1834,7 @@ def relatorio_alunos():
                           status_selecionado=None)
 
 @app.route('/relatorios/turmas')
+@login_required
 def relatorio_turmas():
     from datetime import datetime
     
@@ -1889,6 +1860,7 @@ def relatorio_turmas():
                           media_ocupacao=int((total_alunos / total_vagas * 100)) if total_vagas > 0 else 0)
 
 @app.route('/relatorios/mensalidades')
+@login_required
 def relatorio_mensalidades():
     from datetime import datetime
     from models import StatusMensalidade
@@ -1919,6 +1891,7 @@ def relatorio_mensalidades():
                           status='Todos')
 
 @app.route('/relatorios/inadimplencia')
+@login_required
 def relatorio_inadimplencia():
     from datetime import datetime
     from models import StatusMensalidade
@@ -2051,6 +2024,7 @@ def calendario_escolar():
                            total_manual=total_manual)
 
 @app.route('/calendario/carregar-automatico', methods=['POST'])
+@login_required
 def carregar_feriados_automaticos():
     """Carrega feriados automáticos para todos os anos"""
     anos = [2025, 2026, 2027, 2028]
@@ -2064,6 +2038,7 @@ def carregar_feriados_automaticos():
     return redirect(url_for('calendario_escolar'))
 
 @app.route('/calendario/adicionar', methods=['GET', 'POST'])
+@login_required
 def adicionar_feriado():
     """Adicionar novo evento no calendário"""
     if request.method == 'POST':
@@ -2127,6 +2102,7 @@ def adicionar_feriado():
     return render_template('calendario/editar.html', titulo="Adicionar Evento", evento=None)
 
 @app.route('/calendario/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
 def editar_feriado(id):
     """Editar feriado existente"""
     feriado = next((f for f in db.feriados if f.id == id), None)
@@ -2150,6 +2126,7 @@ def editar_feriado(id):
     return render_template('calendario/editar.html', titulo="Editar Evento", evento=feriado)
 
 @app.route('/api/eventos/mes')
+@login_required
 def api_eventos_mes():
     """API para buscar eventos de um mês específico"""
     ano = request.args.get('ano', type=int)
@@ -2172,6 +2149,7 @@ def api_eventos_mes():
     return jsonify({'eventos': eventos})
 
 @app.route('/calendario/excluir/<int:id>')
+@login_required
 def excluir_feriado(id):
     """Excluir feriado"""
     db.remover_feriado(id)
@@ -2179,6 +2157,7 @@ def excluir_feriado(id):
     return redirect(url_for('calendario_escolar'))
 
 @app.route('/calendario/mes')
+@login_required
 def ver_mes_calendario():
     """Visualizar detalhes do mês"""
     mes = request.args.get('mes', type=int)
@@ -2205,12 +2184,14 @@ def api_bncc_campos():
     return jsonify(CampoExperienciaBNCC.get_campos())
 
 @app.route('/api/bncc/direitos')
+@login_required
 def api_bncc_direitos():
     """Retorna os direitos de aprendizagem da BNCC"""
     from models import DireitoAprendizagemBNCC
     return jsonify(DireitoAprendizagemBNCC.get_direitos())
 
 @app.route('/api/bncc/objetivos/<campo_sigla>/<faixa_etaria>')
+@login_required
 def api_bncc_objetivos(campo_sigla, faixa_etaria):
     """
     Retorna os objetivos de aprendizagem por campo e faixa etária
@@ -2284,6 +2265,7 @@ def planejamento_listar():
     return render_template('pedagogico/planejamento/dashboard.html', planejamentos=planejamentos)
 
 @app.route('/planejamento/criar', methods=['GET', 'POST'])
+@login_required
 def planejamento_criar():
     """Criar novo planejamento"""
     if request.method == 'POST':
@@ -2319,6 +2301,7 @@ def planejamento_criar():
                           datetime=datetime)
 
 @app.route('/planejamento/visualizar/<int:id>')
+@login_required
 def planejamento_visualizar(id):
     """Visualizar planejamento específico"""
     # TODO: buscar planejamento pelo ID
@@ -2333,6 +2316,7 @@ def planejamento_visualizar(id):
                           datetime=datetime)
 
 @app.route('/planejamento/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
 def planejamento_editar(id):
     """Editar planejamento"""
     if request.method == 'POST':
@@ -2342,6 +2326,7 @@ def planejamento_editar(id):
     return render_template('pedagogico/planejamento/editar.html', id=id)
 
 @app.route('/planejamento/excluir/<int:id>')
+@login_required
 def planejamento_excluir(id):
     """Excluir planejamento"""
     flash('Planejamento excluído com sucesso!', 'success')
@@ -2364,6 +2349,7 @@ import os
 from werkzeug.utils import secure_filename
 
 @app.route('/configuracoes/escola', methods=['POST'])
+@login_required
 def salvar_config_escola():
     dados = {
         'nome':        request.form.get('nome',''),
@@ -2395,6 +2381,7 @@ def salvar_config_escola():
     return redirect(url_for('configuracoes') + '#escola')
 
 @app.route('/configuracoes/conta-bancaria', methods=['POST'])
+@login_required
 def salvar_conta_bancaria():
     dados = {
         'id':       request.form.get('id') or None,
@@ -2410,12 +2397,14 @@ def salvar_conta_bancaria():
     return redirect(url_for('configuracoes') + '#bancario')
 
 @app.route('/configuracoes/conta-bancaria/excluir/<int:id>', methods=['POST'])
+@login_required
 def excluir_conta_bancaria(id):
     db.excluir_conta_bancaria(id)
     flash('Conta bancária removida.', 'success')
     return redirect(url_for('configuracoes') + '#bancario')
 
 @app.route('/configuracoes/diretor/salvar', methods=['POST'])
+@login_required
 def salvar_diretor():
     dados = {
         'id':              request.form.get('id') or None,
@@ -2451,6 +2440,7 @@ def salvar_diretor():
     return redirect(url_for('configuracoes') + '#diretores')
 
 @app.route('/configuracoes/diretor/excluir/<int:id>', methods=['POST'])
+@login_required
 def excluir_diretor(id):
     db.excluir_diretor(id)
     flash('Diretor removido.', 'success')
@@ -2538,12 +2528,14 @@ from datetime import datetime
 
 # ─── FORNECEDORES ────────────────────────────────────────────
 @app.route('/financeiro/fornecedores')
+@login_required
 def listar_fornecedores():
     """Lista de fornecedores"""
     fornecedores = db.listar_fornecedores()
     return render_template('financeiro/fornecedores/listar.html', fornecedores=fornecedores)
 
 @app.route('/financeiro/fornecedor/cadastrar', methods=['GET', 'POST'])
+@login_required
 def cadastrar_fornecedor():
     """Cadastrar novo fornecedor"""
     if request.method == 'POST':
@@ -2571,6 +2563,7 @@ def cadastrar_fornecedor():
     return render_template('financeiro/fornecedores/cadastrar.html')
 
 @app.route('/financeiro/fornecedores/<int:id>/editar', methods=['GET','POST'])
+@login_required
 def editar_fornecedor(id):
     fornecedor = db.get_fornecedor(id)
     if not fornecedor:
@@ -2584,6 +2577,7 @@ def editar_fornecedor(id):
                            fornecedor=fornecedor)
 
 @app.route('/financeiro/fornecedores/<int:id>/desativar', methods=['POST'])
+@login_required
 def desativar_fornecedor(id):
     db.desativar_fornecedor(id)
     flash('Fornecedor desativado.', 'success')
@@ -2657,12 +2651,14 @@ def br_datetime(value):
 # ==================== PLANO DE AULA DIÁRIO ====================
 
 @app.route('/pedagogico/plano-aula')
+@login_required
 def plano_aula_listar():
     """Lista de planos de aula"""
     planos = db.listar_planos_aula()
     return render_template('pedagogico/plano_aula/listar.html', planos=planos)
 
 @app.route('/pedagogico/plano-aula/criar', methods=['GET', 'POST'])
+@login_required
 def plano_aula_criar():
     """Criar novo plano de aula"""
     from models import CampoExperienciaBNCC
@@ -2702,6 +2698,7 @@ def plano_aula_criar():
                           datetime=datetime)
 
 @app.route('/pedagogico/plano-aula/visualizar/<int:id>')
+@login_required
 def plano_aula_visualizar(id):
     """Visualizar plano de aula para impressão"""
     import json
@@ -2732,6 +2729,7 @@ def plano_aula_visualizar(id):
                           datetime=datetime)
 
 @app.route('/pedagogico/plano-aula/excluir/<int:id>')
+@login_required
 def plano_aula_excluir(id):
     """Excluir plano de aula"""
     db.excluir_plano_aula(id)
@@ -2739,6 +2737,7 @@ def plano_aula_excluir(id):
     return redirect(url_for('plano_aula_listar'))
 
 @app.route('/pedagogico/plano-aula/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
 def plano_aula_editar(id):
     """Editar plano de aula"""
     plano = db.buscar_plano_aula(id)
@@ -2792,6 +2791,7 @@ def plano_aula_editar(id):
                           datetime=datetime)
 
 @app.route('/pedagogico/avaliacao/provas')
+@login_required
 def agendar_provas():
         """Calendário de provas e eventos"""
         from datetime import datetime, timedelta
@@ -2818,4 +2818,5 @@ def agendar_provas():
                             datetime=datetime)
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    debug_mode = os.environ.get('FLASK_DEBUG', '').lower() in ('1', 'true')
+    app.run(debug=debug_mode, port=int(os.environ.get('PORT', 5000)))
