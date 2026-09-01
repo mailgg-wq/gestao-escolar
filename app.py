@@ -18,6 +18,30 @@ app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'sua_chave_secreta_escolar_2024')
 csrf = CSRFProtect(app)
 
+
+def garantir_admin_inicial():
+    """Cria o usuário admin se ainda não houver nenhum usuário cadastrado.
+
+    Necessário porque o banco não é mais versionado: em um deploy novo o
+    arquivo .db nasce vazio e ninguém conseguiria fazer o primeiro login.
+    """
+    conn = get_conn()
+    c = conn.cursor()
+    c.execute("SELECT COUNT(*) FROM usuarios")
+    if c.fetchone()[0] == 0:
+        email = os.environ.get('ADMIN_EMAIL', 'admin@elshadaisys.com')
+        senha = os.environ.get('ADMIN_PASSWORD', 'admin123')
+        c.execute("""
+            INSERT INTO usuarios (nome, email, senha_hash, perfil, ativo)
+            VALUES (?, ?, ?, ?, ?)
+        """, ('Administrador', email, generate_password_hash(senha), 'admin', 1))
+        conn.commit()
+        print(f"Usuário admin inicial criado: {email}")
+    conn.close()
+
+
+garantir_admin_inicial()
+
 @app.context_processor
 def inject_escola():
     from database import db  # ou como você importa a classe
