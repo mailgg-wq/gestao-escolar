@@ -9,15 +9,6 @@ def get_conn():
     conn.row_factory = sqlite3.Row
     return conn
 
-conn = get_conn()
-c = conn.cursor()
-try:
-    c.execute("ALTER TABLE mensalidades ADD COLUMN lancamento_id INTEGER")
-    conn.commit()
-except:
-    pass  # coluna já existe
-conn.close()
-
 def init_db():
     """Criar todas as tabelas se não existirem"""
     conn = get_conn()
@@ -123,6 +114,31 @@ def init_db():
             tipo TEXT NOT NULL,
             recorrente INTEGER DEFAULT 0,
             ano INTEGER NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS fornecedores (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tipo TEXT NOT NULL CHECK(tipo IN ('PF','PJ')),
+            nome TEXT NOT NULL,
+            documento TEXT,
+            telefone TEXT,
+            email TEXT,
+            site TEXT,
+            endereco TEXT,
+            numero TEXT,
+            complemento TEXT,
+            bairro TEXT,
+            cidade TEXT,
+            uf TEXT,
+            cep TEXT,
+            banco TEXT,
+            agencia TEXT,
+            conta TEXT,
+            tipo_conta TEXT,
+            pix TEXT,
+            observacao TEXT,
+            ativo INTEGER DEFAULT 1,
+            criado_em TEXT DEFAULT (datetime('now'))
         );
 
         CREATE TABLE IF NOT EXISTS lancamentos (
@@ -274,13 +290,30 @@ def init_db():
             (7, 'Artes', 'ART'),
             (8, 'Educação Física', 'EDF');
     """)
+    # Completar bancos novos e bancos criados antes das migrações locais.
+    # A transação serializa a verificação/adição entre workers do Gunicorn.
     try:
-        c.execute("ALTER TABLE mensalidades ADD COLUMN lancamento_id INTEGER")
-    except:
-        pass      
+        c.execute("BEGIN IMMEDIATE")
+        for tabela, colunas in {
+            'professores': {
+                'doc_rg': "TEXT DEFAULT ''",
+                'doc_cpf': "TEXT DEFAULT ''",
+                'doc_diploma': "TEXT DEFAULT ''",
+                'doc_comprovante': "TEXT DEFAULT ''",
+            },
+            'mensalidades': {'lancamento_id': 'INTEGER'},
+        }.items():
+            existentes = {row['name'] for row in c.execute(f'PRAGMA table_info({tabela})')}
+            for coluna, tipo in colunas.items():
+                if coluna not in existentes:
+                    c.execute(f'ALTER TABLE {tabela} ADD COLUMN {coluna} {tipo}')
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
-    conn.commit()
-    conn.close()   
 
 class Database:
     def __init__(self):
